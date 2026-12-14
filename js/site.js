@@ -3497,7 +3497,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var pO = (CARD && pushDir > 0) ? 0 : ease(sub(tp, 0.25, 0.85)); casePanel.style.opacity = pO.toFixed(3); if (csRail) { csRail.style.opacity = pO.toFixed(3); csRail.style.transform = casePanel.style.transform; csRail.style.pointerEvents = pO > 0.5 && state === 'case' ? 'auto' : 'none'; } casePanel.style.transform = 'translate3d(' + (CARD ? ((1 - dT) * 120) : ((1 - dT) * (W - DOCKW) * 0.55)).toFixed(1) + 'px,0,0)'; casePanel.style.pointerEvents = (state === 'case' && tp === 1) ? 'auto' : 'none';
     if (state === 'case' && !panelShown && tp > 0.8) { showPanel(true); bulb.style.top = '94px'; bulb.style.right = 'auto'; bulb.style.left = ((CARD ? W - SLV / 2 : 18 + DOCKW / 2) - 26) + 'px'; backBtn.style.left = ((CARD ? W - SLV / 2 : 18 + DOCKW / 2) - 26) + 'px'; backBtn.style.display = 'block'; }
     var dTr = dT; if (CARD) dT = 0;
-    camera.position.set(CAMH.x + (COLX - CAMH.x) * dT, CAMH.y + (2.6 - CAMH.y) * dT, CAMH.z + (10.7 - CAMH.z) * dT); look.set(LOOKH.x + (COLX - LOOKH.x) * dT, LOOKH.y + (2.65 - LOOKH.y) * dT, LOOKH.z + (0 - LOOKH.z) * dT); camera.lookAt(look);
+    var kf = !PH && camera.aspect < 2.15 ? 2.15 / camera.aspect : 1; var cfx = LOOKH.x + (CAMH.x - LOOKH.x) * kf, cfy = LOOKH.y + (CAMH.y - LOOKH.y) * kf, cfz = LOOKH.z + (CAMH.z - LOOKH.z) * kf;
+    camera.position.set(cfx + (COLX - cfx) * dT, cfy + (2.6 - cfy) * dT, cfz + (10.7 - cfz) * dT); look.set(LOOKH.x + (COLX - LOOKH.x) * dT, LOOKH.y + (2.65 - LOOKH.y) * dT, LOOKH.z + (0 - LOOKH.z) * dT); camera.lookAt(look);
     var fv = FOVH + (34 - FOVH) * dT; if (Math.abs(camera.fov - fv) > 0.001) { camera.fov = fv; camera.updateProjectionMatrix(); } dT = dTr;
     var dockCx = 18 + DOCKW / 2; var panTgt = (state === 'exp' || state === 'about') ? (PRESET === 'model' ? compPan(W, H) : (Math.min(320, W * 0.40) + 14) * 0.8) : ((state === 'case' && !CARD) ? panS : (PRESET === 'model' ? W * (window.CASOFF ? window.CASOFF.x : (PH ? 0.12 : 0.07)) : 0)); panS += (panTgt - panS) * (reduce ? 1 : 0.12); camera.setViewOffset(W, H, CARD ? panS : (W / 2 - dockCx) * dT + panS * (1 - dT), (PRESET === 'model' ? H * (window.CASOFF ? window.CASOFF.y : 0) * (1 - dT) : 0), W, H);
     if (PRESET === 'model' && state === 'exp' && expPanel.style.display === 'flex') { camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); var gr2 = -1e9, fw2 = camera.getWorldDirection(new THREE.Vector3()); icons.forEach(function (d) { var u = d.userData, p = d.getWorldPosition(new THREE.Vector3()), dist = p.clone().sub(camera.position).dot(fw2); p.project(camera); var r = 0.36 * d.scale.x * H / (2 * dist * Math.tan(camera.fov * Math.PI / 360)); gr2 = Math.max(gr2, (p.x * 0.5 + 0.5) * W + r); }); if (gr2 > -1e8 && !PH) { var pw2 = expPanel.offsetWidth; expPanel.style.left = Math.round(Math.min(gr2 + 28, W - pw2 - 14)) + 'px'; expPanel.style.right = 'auto'; } }
@@ -3566,6 +3567,10 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           sh.vertexShader = 'uniform mat4 uToGrid;\nvarying vec2 vGridP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGridP = (uToGrid * vec4(position, 1.0)).xz;');
           sh.fragmentShader = 'varying vec2 vGridP;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 gw = fwidth(vGridP) * 0.9; vec2 gd = abs(fract(vGridP - 0.5) - 0.5) / max(gw, vec2(1e-4)); float gl = 1.0 - clamp(min(gd.x, gd.y), 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.46 * gl; }'); };
         mt.customProgramCacheKey = function () { return 'floorgrid'; }; mt.needsUpdate = true; })();
+      // ALT hero: no walls, window, city or door; the floor only catches shadows, so the furniture sits on the page
+      (function () { var drop = /^(Wall|Baseboard|Window[ _]Mullion|Window[ _]Frame|City[ _]|Tower[ _]Base|Lit[ _]Window|Light[ _]Patch|Door[ _])/;
+        var kill = []; m.traverse(function (o) { if (drop.test(o.name)) kill.push(o); }); kill.forEach(function (o) { o.visible = false; });
+        var fl = m.getObjectByName('Floor'); if (fl && fl.isMesh) { fl.material = new THREE.ShadowMaterial({ opacity: 0.13 }); fl.receiveShadow = true; fl.castShadow = false; } })();
       // monitor: keep the Claude burst, hide the wordmark
       m.traverse(function (o) { if (o.isMesh && /^Monitor_Text/.test(o.name)) o.visible = false; });
       (function () { var scr = m.getObjectByName('Monitor_Screen'); if (!scr) return; var bursts = []; m.traverse(function (o) { if (o.isMesh && /^Monitor_Burst/.test(o.name)) bursts.push(o); }); if (!bursts.length) return;
@@ -3630,7 +3635,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // the model's own camera, re-expressed in this scene
       var camRel = new THREE.Vector3(5.9525 - sp0.x, 2.5681 - sp0.y, 5.9864 - sp0.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), phi).multiplyScalar(S);
       var fwd = new THREE.Vector3(-0.0065, -0.0024, -0.0072).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), phi);
-      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 7.0, y: 2.4, ly: 1.52, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); })(); FOVH = CC.fov;
+      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.5, ly: 1.62, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); })(); FOVH = CC.fov;
       camera.fov = FOVH; camera.position.copy(CAMH); look.copy(LOOKH); camera.lookAt(look); camera.updateProjectionMatrix();
       room.updateMatrixWorld(true); simGroup.updateMatrixWorld(true);
       if (DLIGHT) { room.updateMatrixWorld(true); var lp = new THREE.Vector3(), tp2 = new THREE.Vector3(); DLIGHT.getWorldPosition(lp); DLIGHT.target.getWorldPosition(tp2); var dirv = tp2.sub(lp).normalize(); var center = new THREE.Vector3(0, 1.2, -1.8); scene.attach(DLIGHT); DLIGHT.position.copy(center).addScaledVector(dirv, -22); scene.add(DLIGHT.target); DLIGHT.target.position.copy(center); DLIGHT.shadow.camera.near = 1; DLIGHT.shadow.camera.far = 50; DLIGHT.shadow.camera.left = -8; DLIGHT.shadow.camera.right = 8; DLIGHT.shadow.camera.top = 8; DLIGHT.shadow.camera.bottom = -8; DLIGHT.shadow.radius = 2; DLIGHT.shadow.camera.updateProjectionMatrix(); }
@@ -3673,15 +3678,15 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '#sm-work .wk-gh{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:20px;font-weight:800;letter-spacing:-.4px}'
       + '#sm-work .wk-dot{width:12px;height:12px;border-radius:50%;flex:none}'
       + '#sm-work .wk-n{font-size:14px;font-weight:600;color:#8E8E93;letter-spacing:0}'
-      + '#sm-work .wk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}'
-      + '@media (max-width:980px){#sm-work .wk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}'
+      + '#sm-work .wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
+      + '@media (max-width:820px){#sm-work .wk-grid{grid-template-columns:1fr}}'
       + '@media (max-width:599px){#sm-work{padding:28px 14px 60px}#sm-work .wk-grid{grid-template-columns:1fr;gap:14px}#sm-work .wk-grp{margin-top:36px}}'
-      + '#sm-work .wk-card{display:block;width:100%;text-align:left;padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;color:inherit;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 10px 26px -14px rgba(30,40,60,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}'
+      + '#sm-work .wk-card{display:block;width:100%;text-align:left;padding:0;border:0;border-radius:6px;overflow:hidden;background:#fff;cursor:pointer;color:inherit;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 10px 26px -14px rgba(30,40,60,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}'
       + '#sm-work .wk-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 22px 40px -18px rgba(30,40,60,.45)}'
       + '#sm-work .wk-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#EDEBE7}'
-      + '#sm-work .wk-tx{display:block;padding:14px 16px 18px}'
-      + '#sm-work .wk-t{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px}'
-      + '#sm-work .wk-d{display:block;margin-top:5px;font-size:14px;line-height:1.45;color:#636366}'
+      + '#sm-work .wk-tx{display:block;padding:18px 22px 22px}'
+      + '#sm-work .wk-t{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px}'
+      + '#sm-work .wk-d{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:#636366}'
       + '#sm-work .wk-nda{cursor:default}#sm-work .wk-nda:hover{transform:none}'
       + '#sm-work .wk-ndaimg{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;aspect-ratio:16/10;background:linear-gradient(135deg,#1D1D1F,#3A3A3C);color:#fff}'
       + '#sm-work .wk-ndaimg b{font-size:26px;font-weight:800;letter-spacing:-.6px}#sm-work .wk-ndaimg i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14)}'
