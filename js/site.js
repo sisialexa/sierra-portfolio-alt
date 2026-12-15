@@ -3635,7 +3635,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // the model's own camera, re-expressed in this scene
       var camRel = new THREE.Vector3(5.9525 - sp0.x, 2.5681 - sp0.y, 5.9864 - sp0.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), phi).multiplyScalar(S);
       var fwd = new THREE.Vector3(-0.0065, -0.0024, -0.0072).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), phi);
-      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.5, ly: 1.62, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.6)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } })(); FOVH = CC.fov;
+      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.78, ly: 1.9, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.6)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } })(); FOVH = CC.fov;
       camera.fov = FOVH; camera.position.copy(CAMH); look.copy(LOOKH); camera.lookAt(look); camera.updateProjectionMatrix();
       room.updateMatrixWorld(true); simGroup.updateMatrixWorld(true);
       if (DLIGHT) { room.updateMatrixWorld(true); var lp = new THREE.Vector3(), tp2 = new THREE.Vector3(); DLIGHT.getWorldPosition(lp); DLIGHT.target.getWorldPosition(tp2); var dirv = tp2.sub(lp).normalize(); var center = new THREE.Vector3(0, 1.2, -1.8); scene.attach(DLIGHT); DLIGHT.position.copy(center).addScaledVector(dirv, -22); scene.add(DLIGHT.target); DLIGHT.target.position.copy(center); DLIGHT.shadow.camera.near = 1; DLIGHT.shadow.camera.far = 50; DLIGHT.shadow.camera.left = -8; DLIGHT.shadow.camera.right = 8; DLIGHT.shadow.camera.top = 8; DLIGHT.shadow.camera.bottom = -8; DLIGHT.shadow.radius = 2; DLIGHT.shadow.camera.updateProjectionMatrix(); }
@@ -3672,11 +3672,11 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   (function () { if (PRESET !== 'model') return;
     var FONTS = 'Satoshi,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif';
     var css = document.createElement('style');
-    css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:8px 40px 80px;min-height:60vh;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
+    css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:0 40px 80px;min-height:50vh;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
       + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
       + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
-      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:60px 0 18px}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
-      + '#sm-work .wk-cnt{margin:8px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
+      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:56px 0 14px}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
+      + '#sm-work .wk-cnt{margin:22px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
       + '#sm-work .wk-list .xp-row{min-height:176px;padding:24px 30px;margin:0 0 16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 30px -18px rgba(30,40,60,.35);animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}'
       + '#sm-work .wk-list .xp-row:hover{transform:scale(1.012);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 26px 46px -22px rgba(30,40,60,.45)}'
       + '#sm-work .wk-list .xp-top{min-height:128px;gap:22px}'
@@ -3694,7 +3694,9 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '#xbar .xb-pob svg{display:block;width:100%;height:100%;animation:xbBob 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(40,140,30,.35))}'
       + '@keyframes xbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'
       + '.sm-exp-lbl{display:none!important}'
-      + '#go-work.wk-go{cursor:pointer;pointer-events:auto;bottom:44px!important;font-size:19px!important;font-weight:600!important}#go-work.wk-go:hover{color:#1D1D1F!important}'
+      + '.cas-outer > img[alt="Sierra McRay"]{position:fixed!important;z-index:7}.sm-contact{position:fixed!important}'
+      + '#sm-hdbg{position:fixed;left:0;right:0;top:0;height:66px;z-index:6;background:rgba(246,245,242,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.05);opacity:0;pointer-events:none;transition:opacity .25s}#sm-hdbg.on{opacity:1}'
+      + '#go-work.wk-go{cursor:pointer;pointer-events:auto;bottom:16px!important;font-size:19px!important;font-weight:600!important}#go-work.wk-go:hover{color:#1D1D1F!important}'
       + '@media (max-width:599px){#sm-work{padding:40px 12px 60px}#sm-work .wk-tabs{margin:50px 0 20px}#xbar{gap:2px;padding:5px}#xbar button{font-size:14px;padding:10px 14px;gap:6px}#xbar button i{width:7px;height:7px}#xbar .xb-pob{top:-40px;width:20px;height:31px;margin-left:-10px}'
       + '#sm-work .wk-list .xp-row{min-height:0;padding:16px}#sm-work .wk-list .xp-top{min-height:0;gap:14px}#sm-work .wk-list .xp-ic{width:60px!important;height:60px!important;border-radius:15px!important}#sm-work .wk-list .wk-t{font-size:18px}#sm-work .wk-list .xp-desc{font-size:14px!important}#go-work.wk-go{bottom:24px!important;font-size:15px!important}}';
     document.head.appendChild(css);
@@ -3721,7 +3723,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     btns.forEach(function (b, k) {
       b.addEventListener('mouseenter', function () { hov = k; place(k); });
       b.addEventListener('mouseleave', function () { hov = -1; place(cur); });
-      b.addEventListener('click', function () { hov = -1; if (k !== cur) { render(k); setPose(k); } setTimeout(function () { var r = bar.getBoundingClientRect(); if (r.top > window.innerHeight * 0.4 || r.top < 0) window.scrollBy({ top: r.top - 70, behavior: 'smooth' }); }, 60); });
+      b.addEventListener('click', function () { hov = -1; if (k !== cur) { render(k); setPose(k); } });
     });
     list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.xp-row'); if (!r || r.classList.contains('nda')) return;
       var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
@@ -3734,6 +3736,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       var go = function () { window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); };
       gw.addEventListener('click', go); gw.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); }
     // Only the home view scrolls; case studies, About and the gallery stay pinned to the top
+    var hb = document.createElement('div'); hb.id = 'sm-hdbg'; document.body.appendChild(hb);
+    window.addEventListener('scroll', function () { hb.classList.toggle('on', window.scrollY > 10 && state === 'home'); }, { passive: true });
     var de = document.documentElement;
     setInterval(function () { var galOn = typeof gal !== 'undefined' && gal && gal.style.display === 'flex'; var lock = state !== 'home' || galOn;
       sec.style.display = state === 'home' ? '' : 'none';
