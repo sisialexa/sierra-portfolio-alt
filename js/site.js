@@ -415,7 +415,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   var ABBR = { 'Experience Design': 'XD', 'Brand Design': 'Brand', 'Agent-Based Coding': 'Agents' };
   function setLabelText(L, mini) { var full = L.b.getAttribute('aria-label'), t = mini && ABBR[full] ? ABBR[full] : full; if (L.b.textContent !== t) { L.b.textContent = t; L.b.animate([{ opacity: 0.2, scale: '0.9' }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); } }
   function mkLabel(obj, text, small) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', text); b.style.cssText = 'position:absolute;left:0;top:0;transform:translate(-50%,0);z-index:3;' + FONT + 'font-weight:600;font-size:' + (small ? 12 : 13) + 'px;letter-spacing:-0.1px;line-height:1;padding:8px 13px;border-radius:999px;border:0.5px solid rgba(0,0,0,0.08);background:rgba(255,255,255,0.72);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:0 4px 16px rgba(0,0,0,0.12);color:#1D1D1F;cursor:pointer;white-space:nowrap;min-height:30px'; b.addEventListener('click', function () { clickObj(obj); }); wrap.appendChild(b); labels.push({ obj: obj, b: b, small: small }); }
-  icons.forEach(function (d, i) { mkLabel(d, EXP[i].n, false); });
+  icons.forEach(function (d, i) { mkLabel(d, EXP[i].n, false); d.layers.set(31); d.traverse(function (o) { o.layers.set(31); }); });
   projDiscs.forEach(function (p) { mkLabel(p, EXP[p.userData.i].p[p.userData.j][1], true); });
   var nameTab = ov('position:absolute;left:14px;top:14px;z-index:4;' + FONT, root);
   nameTab.innerHTML = buildIntroHTML();
@@ -3635,7 +3635,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // the model's own camera, re-expressed in this scene
       var camRel = new THREE.Vector3(5.9525 - sp0.x, 2.5681 - sp0.y, 5.9864 - sp0.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), phi).multiplyScalar(S);
       var fwd = new THREE.Vector3(-0.0065, -0.0024, -0.0072).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), phi);
-      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.5, ly: 1.62, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); })(); FOVH = CC.fov;
+      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.5, ly: 1.62, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.6)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } })(); FOVH = CC.fov;
       camera.fov = FOVH; camera.position.copy(CAMH); look.copy(LOOKH); camera.lookAt(look); camera.updateProjectionMatrix();
       room.updateMatrixWorld(true); simGroup.updateMatrixWorld(true);
       if (DLIGHT) { room.updateMatrixWorld(true); var lp = new THREE.Vector3(), tp2 = new THREE.Vector3(); DLIGHT.getWorldPosition(lp); DLIGHT.target.getWorldPosition(tp2); var dirv = tp2.sub(lp).normalize(); var center = new THREE.Vector3(0, 1.2, -1.8); scene.attach(DLIGHT); DLIGHT.position.copy(center).addScaledVector(dirv, -22); scene.add(DLIGHT.target); DLIGHT.target.position.copy(center); DLIGHT.shadow.camera.near = 1; DLIGHT.shadow.camera.far = 50; DLIGHT.shadow.camera.left = -8; DLIGHT.shadow.camera.right = 8; DLIGHT.shadow.camera.top = 8; DLIGHT.shadow.camera.bottom = -8; DLIGHT.shadow.radius = 2; DLIGHT.shadow.camera.updateProjectionMatrix(); }
@@ -3711,9 +3711,38 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       var i = +b.getAttribute('data-wi'), j = +b.getAttribute('data-wj');
       window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
     var gw = document.getElementById('go-work');
-    if (gw) { gw.textContent = PH ? 'scroll for all my work ↓' : 'Click a skill, or scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
+    if (gw) { gw.textContent = 'scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
       var go = function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       gw.addEventListener('click', go); gw.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); }
+    // Expertise bar at the bottom of the hero, with a plumbob that glides to the chosen skill
+    (function () { var host = gw ? gw.parentNode : null; if (!host) return;
+      var st2 = document.createElement('style');
+      st2.textContent = '.sm-exp-lbl{display:none!important}'
+        + '#xbar{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:6;transition:left .45s cubic-bezier(.2,.8,.2,1),opacity .3s;display:flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -16px rgba(30,40,60,.4)}'
+        + '#xbar button{position:relative;border:0;cursor:pointer;font:inherit;font-family:Satoshi,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:-.2px;color:#1D1D1F;background:transparent;padding:12px 22px;border-radius:999px;display:flex;align-items:center;gap:9px;transition:background .2s,color .2s;white-space:nowrap}'
+        + '#xbar button i{width:10px;height:10px;border-radius:50%;flex:none}'
+        + '#xbar button:hover{background:rgba(255,255,255,.9)}#xbar button.on{background:#fff;box-shadow:0 2px 10px -3px rgba(30,40,60,.3)}'
+        + '#xbar .xb-pob{position:absolute;top:-50px;left:0;width:26px;height:40px;margin-left:-13px;pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.3,1.35,.5,1),opacity .25s}'
+        + '#xbar .xb-pob.on{opacity:1}#xbar .xb-pob svg{display:block;width:100%;height:100%;animation:xbBob 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(40,140,30,.35))}'
+        + '@keyframes xbBob{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-5px)}}'
+        + '#go-work{bottom:24px!important;font-size:15px!important}'
+        + '@media (max-width:599px){#xbar{bottom:58px;gap:2px;padding:5px;max-width:calc(100% - 20px)}#xbar button{font-size:14px;padding:10px 14px;gap:6px}#xbar button i{width:7px;height:7px}#xbar .xb-pob{top:-40px;width:20px;height:31px;margin-left:-10px}}';
+      document.head.appendChild(st2);
+      var bar = document.createElement('div'); bar.id = 'xbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Pick an expertise');
+      var pob = '<div class="xb-pob" aria-hidden="true"><svg viewBox="0 0 26 40"><defs><linearGradient id="xbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF7A"/><stop offset=".5" stop-color="#5FD62E"/><stop offset="1" stop-color="#2A9A12"/></linearGradient></defs><path d="M13 0 26 20 13 40 0 20Z" fill="url(#xbg1)"/><path d="M13 0 13 40 0 20Z" fill="#fff" opacity=".22"/><path d="M0 20 26 20 13 40Z" fill="#000" opacity=".12"/></svg></div>';
+      var bh = pob; EXP.forEach(function (e, i) { bh += '<button type="button" data-x="' + i + '" aria-label="' + esc(e.n) + '"><i style="background:' + e.c + '"></i>' + esc(PH ? ['Experience', 'Brand', 'Coding'][i] || e.n : e.n) + '</button>'; });
+      bar.innerHTML = bh; host.appendChild(bar);
+      var pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), sel = -1, hov = -1;
+      function place(k) { if (k < 0) { pobEl.classList.remove('on'); return; } var b = btns[k]; pobEl.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; pobEl.classList.add('on'); }
+      function sync() { sel = state === 'exp' ? curE : -1; btns.forEach(function (b, k) { b.classList.toggle('on', k === sel); b.setAttribute('aria-pressed', k === sel ? 'true' : 'false'); }); place(hov >= 0 ? hov : sel); }
+      btns.forEach(function (b, k) {
+        b.addEventListener('mouseenter', function () { hov = k; place(k); });
+        b.addEventListener('mouseleave', function () { hov = -1; place(sel); });
+        b.addEventListener('click', function () { hov = -1; if (!(state === 'exp' && curE === k)) openExp(k); setTimeout(sync, 30); });
+      });
+      setInterval(function () { var show = state === 'home' || (state === 'exp' && !PH); bar.style.opacity = show ? '1' : '0'; bar.style.pointerEvents = show ? '' : 'none'; var lx = '50%'; if (!PH && state === 'exp' && expPanel.style.display === 'flex') { var pr = expPanel.getBoundingClientRect(), hr = host.getBoundingClientRect(); if (pr.left > hr.left) lx = Math.max(bar.offsetWidth / 2 + 12, (pr.left - hr.left) / 2) + 'px'; } if (bar.style.left !== lx) bar.style.left = lx; if (state === 'exp' ? sel !== curE : sel !== -1) sync(); }, 150);
+      sync();
+    })();
     // Only the home view scrolls; everything else (case studies, About, gallery) stays pinned to the top
     var de = document.documentElement;
     setInterval(function () { var galOn = typeof gal !== 'undefined' && gal && gal.style.display === 'flex'; var lock = state !== 'home' || galOn;
