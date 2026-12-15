@@ -3668,85 +3668,72 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       if (onStatus) onStatus('ready');
     }, function (ev) { if (onStatus && ev.total) onStatus('Loading my room… ' + Math.round(ev.loaded / ev.total * 100) + '%'); }, function () { if (onStatus) onStatus('error'); });
   }
-  // ALT: room on top, scroll down to a grid of every project, grouped by expertise
+  // ALT: the room is the hero; below it, an expertise bar (with a plumbob) sits above long case-study rows
   (function () { if (PRESET !== 'model') return;
+    var FONTS = 'Satoshi,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif';
     var css = document.createElement('style');
-    css.textContent = '#sm-work{max-width:1180px;margin:0 auto;padding:40px 40px 80px;box-sizing:border-box;font-family:Satoshi,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1D1D1F}'
-      + '#sm-work h2{margin:0;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
-      + '#sm-work .wk-sub{margin:10px 0 0;font-size:17px;color:#6E6E73;font-weight:500}'
-      + '#sm-work .wk-grp{margin-top:48px;scroll-margin-top:24px}'
-      + '#sm-work .wk-gh{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:20px;font-weight:800;letter-spacing:-.4px}'
-      + '#sm-work .wk-dot{width:12px;height:12px;border-radius:50%;flex:none}'
-      + '#sm-work .wk-n{font-size:14px;font-weight:600;color:#8E8E93;letter-spacing:0}'
-      + '#sm-work .wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}'
-      + '@media (max-width:820px){#sm-work .wk-grid{grid-template-columns:1fr}}'
-      + '@media (max-width:599px){#sm-work{padding:28px 14px 60px}#sm-work .wk-grid{grid-template-columns:1fr;gap:14px}#sm-work .wk-grp{margin-top:36px}}'
-      + '#sm-work .wk-card{display:block;width:100%;text-align:left;padding:0;border:0;border-radius:6px;overflow:hidden;background:#fff;cursor:pointer;color:inherit;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 10px 26px -14px rgba(30,40,60,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}'
-      + '#sm-work .wk-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 22px 40px -18px rgba(30,40,60,.45)}'
-      + '#sm-work .wk-img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#EDEBE7}'
-      + '#sm-work .wk-tx{display:block;padding:18px 22px 22px}'
-      + '#sm-work .wk-t{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px}'
-      + '#sm-work .wk-d{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:#636366}'
-      + '#sm-work .wk-nda{cursor:default}#sm-work .wk-nda:hover{transform:none}'
-      + '#sm-work .wk-ndaimg{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;aspect-ratio:16/10;background:linear-gradient(135deg,#1D1D1F,#3A3A3C);color:#fff}'
-      + '#sm-work .wk-ndaimg b{font-size:26px;font-weight:800;letter-spacing:-.6px}#sm-work .wk-ndaimg i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.8px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14)}'
-      + '#sm-work .wk-foot{margin-top:64px;padding-top:22px;border-top:1px solid rgba(0,0,0,.08);display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:#8E8E93}#sm-work .wk-foot a{color:#1D1D1F;font-weight:700;text-decoration:none}'
-      + '#go-work.wk-go{cursor:pointer;pointer-events:auto}#go-work.wk-go:hover{color:#1D1D1F}';
+    css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:56px 40px 80px;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
+      + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
+      + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
+      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:68px 0 26px}'
+      + '#sm-work .wk-cnt{margin:0 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}'
+      + '#sm-work .wk-list .xp-row{min-height:176px;padding:24px 30px;margin:0 0 16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 30px -18px rgba(30,40,60,.35);animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}'
+      + '#sm-work .wk-list .xp-row:hover{transform:scale(1.012);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 26px 46px -22px rgba(30,40,60,.45)}'
+      + '#sm-work .wk-list .xp-top{min-height:128px;gap:22px}'
+      + '#sm-work .wk-list .xp-ic{width:84px!important;height:84px!important;border-radius:20px!important}'
+      + '#sm-work .wk-list .wk-t{font-weight:800;font-size:23px;letter-spacing:-.5px;color:#1D1D1F}'
+      + '#sm-work .wk-list .xp-desc{font-size:16px!important;line-height:1.5!important;color:#636366!important;max-width:470px}'
+      + '#sm-work .wk-list .xp-chev{right:10px}#sm-work .wk-list .xp-chev svg{transform:scale(1.4)}'
+      + '#sm-work .wk-list .xp-peek{right:34px}'
+      + '#sm-work .wk-foot{margin-top:56px;padding-top:22px;border-top:1px solid rgba(0,0,0,.08);display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:#8E8E93}#sm-work .wk-foot a{color:#1D1D1F;font-weight:700;text-decoration:none}'
+      + '#xbar{position:relative;display:inline-flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -16px rgba(30,40,60,.4)}'
+      + '#xbar button{position:relative;border:0;cursor:pointer;font-family:' + FONTS + ';font-size:16px;font-weight:700;letter-spacing:-.2px;color:#1D1D1F;background:transparent;padding:12px 22px;border-radius:999px;display:flex;align-items:center;gap:9px;transition:background .2s;white-space:nowrap}'
+      + '#xbar button i{width:10px;height:10px;border-radius:50%;flex:none}'
+      + '#xbar button:hover{background:rgba(255,255,255,.9)}#xbar button.on{background:#fff;box-shadow:0 2px 10px -3px rgba(30,40,60,.3)}'
+      + '#xbar .xb-pob{position:absolute;top:-50px;left:0;width:26px;height:40px;margin-left:-13px;pointer-events:none;transition:left .5s cubic-bezier(.3,1.35,.5,1)}'
+      + '#xbar .xb-pob svg{display:block;width:100%;height:100%;animation:xbBob 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(40,140,30,.35))}'
+      + '@keyframes xbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'
+      + '.sm-exp-lbl{display:none!important}'
+      + '#go-work.wk-go{cursor:pointer;pointer-events:auto;bottom:44px!important;font-size:19px!important;font-weight:600!important}#go-work.wk-go:hover{color:#1D1D1F!important}'
+      + '@media (max-width:599px){#sm-work{padding:40px 12px 60px}#sm-work .wk-tabs{margin:50px 0 20px}#xbar{gap:2px;padding:5px}#xbar button{font-size:14px;padding:10px 14px;gap:6px}#xbar button i{width:7px;height:7px}#xbar .xb-pob{top:-40px;width:20px;height:31px;margin-left:-10px}'
+      + '#sm-work .wk-list .xp-row{min-height:0;padding:16px}#sm-work .wk-list .xp-top{min-height:0;gap:14px}#sm-work .wk-list .xp-ic{width:60px!important;height:60px!important;border-radius:15px!important}#sm-work .wk-list .wk-t{font-size:18px}#sm-work .wk-list .xp-desc{font-size:14px!important}#go-work.wk-go{bottom:24px!important;font-size:15px!important}}';
     document.head.appendChild(css);
-    var sec = document.createElement('section'); sec.id = 'sm-work'; sec.setAttribute('aria-label', 'All my work');
-    var h = '<h2>All my work</h2><p class="wk-sub">Every case study, grouped by expertise.</p>';
-    EXP.forEach(function (e, i) {
-      h += '<div class="wk-grp"><h3 class="wk-gh"><span class="wk-dot" style="background:' + e.c + '"></span>' + esc(e.n) + ' <span class="wk-n">' + e.p.length + ' project' + (e.p.length === 1 ? '' : 's') + '</span></h3><div class="wk-grid">';
-      e.p.forEach(function (p, j) {
-        if (isNDA(i, j)) { h += '<div class="wk-card wk-nda"><div class="wk-ndaimg"><b>' + esc(p[1]) + '</b><i>UNDER NDA</i></div><div class="wk-tx"><span class="wk-t">' + esc(p[1]) + '</span><span class="wk-d">' + esc(p[2]) + '</span></div></div>'; return; }
-        var src = DSCR[p[0]] || ('/assets/thumbs/' + p[0] + '.jpg');
-        h += '<button type="button" class="wk-card" data-wi="' + i + '" data-wj="' + j + '"><img class="wk-img" loading="lazy" alt="" src="' + src + '"><span class="wk-tx"><span class="wk-t">' + esc(p[1]) + '</span><span class="wk-d">' + esc(p[2]) + '</span></span></button>';
-      });
-      h += '</div></div>';
-    });
-    h += '<div class="wk-foot"><span>Sierra McRay · Product designer</span><a href="https://www.linkedin.com/in/sierra-mcray/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:sierramcray12@gmail.com">Email</a><a href="/assets/ad5b40a62c45baf7b3e1da440080e23c.pdf" target="_blank" rel="noopener">Résumé</a></div>';
-    sec.innerHTML = h;
+    if (!document.getElementById('xp-css-alt')) { var xc = document.createElement('div'); xc.id = 'xp-css-alt'; xc.style.display = 'none'; xc.innerHTML = XP_CSS; document.body.appendChild(xc); }
+    var SHORT = { 'Experience Design': 'Experience', 'Brand Design': 'Brand', 'Agent-Based Coding': 'Coding' };
+    var sec = document.createElement('section'); sec.id = 'sm-work'; sec.setAttribute('aria-label', 'My work');
+    var pob = '<div class="xb-pob" aria-hidden="true"><svg viewBox="0 0 26 40"><defs><linearGradient id="xbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF7A"/><stop offset=".5" stop-color="#5FD62E"/><stop offset="1" stop-color="#2A9A12"/></linearGradient></defs><path d="M13 0 26 20 13 40 0 20Z" fill="url(#xbg1)"/><path d="M13 0 13 40 0 20Z" fill="#fff" opacity=".22"/><path d="M0 20 26 20 13 40Z" fill="#000" opacity=".12"/></svg></div>';
+    var tabs = '<div id="xbar" role="tablist" aria-label="Expertise">' + pob + EXP.map(function (e, i) { return '<button type="button" role="tab" data-x="' + i + '" aria-label="' + esc(e.n) + '"><i style="background:' + e.c + '"></i>' + esc(PH ? SHORT[e.n] || e.n : e.n) + '</button>'; }).join('') + '</div>';
+    sec.innerHTML = '<h2>My work</h2><p class="wk-sub">Pick an expertise to see its case studies.</p><div class="wk-tabs">' + tabs + '</div><div class="wk-cnt"></div><div class="wk-list xp-grp" role="tabpanel"></div>'
+      + '<div class="wk-foot"><span>Sierra McRay · Product designer</span><a href="https://www.linkedin.com/in/sierra-mcray/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:sierramcray12@gmail.com">Email</a><a href="/assets/ad5b40a62c45baf7b3e1da440080e23c.pdf" target="_blank" rel="noopener">Résumé</a></div>';
     var outerEl = document.querySelector('.cas-outer'); if (outerEl && outerEl.parentNode) outerEl.parentNode.insertBefore(sec, outerEl.nextSibling); else document.body.appendChild(sec);
-    sec.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('button[data-wi]'); if (!b) return;
-      var i = +b.getAttribute('data-wi'), j = +b.getAttribute('data-wj');
-      window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
+    var list = sec.querySelector('.wk-list'), cnt = sec.querySelector('.wk-cnt'), bar = sec.querySelector('#xbar'), pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), cur = 0, hov = -1;
+    function rowHTML(i, j) { var e = EXP[i], p = e.p[j], st = ICON_STYLE[i], nda = isNDA(i, j), ph = DEVICE[p[0]] === 'phone';
+      return '<button type="button" class="xp-row' + (nda ? ' nda" aria-disabled="true' : '') + '" data-i="' + i + '" data-j="' + j + '" style="--peekw:' + (ph ? '190px' : '380px') + '"><span class="xp-top">'
+        + (PLOGO[p[0]] ? '<img class="xp-ic" src="' + PLOGO[p[0]] + '" alt="" style="flex:none;object-fit:cover;box-shadow:0 0 0 0.5px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.12)">' : '<span class="xp-ic" style="flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(' + st.top + '33,' + st.bot + '40);font-weight:800;font-size:28px;color:' + st.bot + '">' + esc(p[1].charAt(0)) + '</span>')
+        + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="wk-t">' + esc(p[1]) + '</span><span class="xp-desc" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + esc(p[2]) + '</span></span>'
+        + '<span class="xp-chev" style="position:absolute;top:50%;transform:translateY(-50%);display:flex;transition:opacity .2s">' + (nda ? '<span class="xp-ndab">' + NDA_LOCK + 'NDA</span>' : chev()) + '</span></span>'
+        + (nda ? '' : '<span class="xp-peek" aria-hidden="true" style="--peek:' + (ph ? '46%' : '36%') + '"><span style="display:block;zoom:' + (ph ? 0.78 : 0.76) + '">' + deviceHTML(e, p, st) + '</span></span>') + '</button>'; }
+    function render(i) { cur = i; list.innerHTML = EXP[i].p.map(function (p, j) { return rowHTML(i, j); }).join('');
+      [].forEach.call(list.querySelectorAll('.xp-row'), function (r, k) { r.style.animationDelay = (k * 60) + 'ms'; });
+      cnt.textContent = EXP[i].p.length + ' projects in ' + EXP[i].n; sync(); }
+    function place(k) { var b = btns[k]; if (b) pobEl.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; }
+    function sync() { btns.forEach(function (b, k) { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur ? 'true' : 'false'); }); place(hov >= 0 ? hov : cur); }
+    btns.forEach(function (b, k) {
+      b.addEventListener('mouseenter', function () { hov = k; place(k); });
+      b.addEventListener('mouseleave', function () { hov = -1; place(cur); });
+      b.addEventListener('click', function () { hov = -1; if (k !== cur) { render(k); setPose(k); } });
+    });
+    list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.xp-row'); if (!r || r.classList.contains('nda')) return;
+      var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
+    render(0); window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
+    // Anything that used to open the side panel now picks that tab and scrolls to the work instead
+    openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
+      setTimeout(function () { if (state === 'home') sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, state === 'home' ? 200 : 1300); };
     var gw = document.getElementById('go-work');
     if (gw) { gw.textContent = 'scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
       var go = function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       gw.addEventListener('click', go); gw.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); }
-    // Expertise bar at the bottom of the hero, with a plumbob that glides to the chosen skill
-    (function () { var host = gw ? gw.parentNode : null; if (!host) return;
-      var st2 = document.createElement('style');
-      st2.textContent = '.sm-exp-lbl{display:none!important}'
-        + '#xbar{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:6;transition:left .45s cubic-bezier(.2,.8,.2,1),opacity .3s;display:flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -16px rgba(30,40,60,.4)}'
-        + '#xbar button{position:relative;border:0;cursor:pointer;font:inherit;font-family:Satoshi,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:16px;font-weight:700;letter-spacing:-.2px;color:#1D1D1F;background:transparent;padding:12px 22px;border-radius:999px;display:flex;align-items:center;gap:9px;transition:background .2s,color .2s;white-space:nowrap}'
-        + '#xbar button i{width:10px;height:10px;border-radius:50%;flex:none}'
-        + '#xbar button:hover{background:rgba(255,255,255,.9)}#xbar button.on{background:#fff;box-shadow:0 2px 10px -3px rgba(30,40,60,.3)}'
-        + '#xbar .xb-pob{position:absolute;top:-50px;left:0;width:26px;height:40px;margin-left:-13px;pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.3,1.35,.5,1),opacity .25s}'
-        + '#xbar .xb-pob.on{opacity:1}#xbar .xb-pob svg{display:block;width:100%;height:100%;animation:xbBob 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(40,140,30,.35))}'
-        + '@keyframes xbBob{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-5px)}}'
-        + '#go-work{bottom:24px!important;font-size:15px!important}'
-        + '@media (max-width:599px){#xbar{bottom:58px;gap:2px;padding:5px;max-width:calc(100% - 20px)}#xbar button{font-size:14px;padding:10px 14px;gap:6px}#xbar button i{width:7px;height:7px}#xbar .xb-pob{top:-40px;width:20px;height:31px;margin-left:-10px}}';
-      document.head.appendChild(st2);
-      var bar = document.createElement('div'); bar.id = 'xbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Pick an expertise');
-      var pob = '<div class="xb-pob" aria-hidden="true"><svg viewBox="0 0 26 40"><defs><linearGradient id="xbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF7A"/><stop offset=".5" stop-color="#5FD62E"/><stop offset="1" stop-color="#2A9A12"/></linearGradient></defs><path d="M13 0 26 20 13 40 0 20Z" fill="url(#xbg1)"/><path d="M13 0 13 40 0 20Z" fill="#fff" opacity=".22"/><path d="M0 20 26 20 13 40Z" fill="#000" opacity=".12"/></svg></div>';
-      var bh = pob; EXP.forEach(function (e, i) { bh += '<button type="button" data-x="' + i + '" aria-label="' + esc(e.n) + '"><i style="background:' + e.c + '"></i>' + esc(PH ? ['Experience', 'Brand', 'Coding'][i] || e.n : e.n) + '</button>'; });
-      bar.innerHTML = bh; host.appendChild(bar);
-      var pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), sel = -1, hov = -1;
-      function place(k) { if (k < 0) { pobEl.classList.remove('on'); return; } var b = btns[k]; pobEl.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; pobEl.classList.add('on'); }
-      var xsel = -1; function sync() { sel = state === 'home' ? xsel : -1; btns.forEach(function (b, k) { b.classList.toggle('on', k === sel); b.setAttribute('aria-pressed', k === sel ? 'true' : 'false'); }); place(hov >= 0 ? hov : sel); }
-      btns.forEach(function (b, k) {
-        b.addEventListener('mouseenter', function () { hov = k; place(k); });
-        b.addEventListener('mouseleave', function () { hov = -1; place(sel); });
-        b.addEventListener('click', function () { hov = -1; openExp(k); });
-      });
-      setInterval(function () { var show = state === 'home'; bar.style.opacity = show ? '1' : '0'; bar.style.pointerEvents = show ? '' : 'none'; var lx = '50%'; if (!PH && state === 'exp' && expPanel.style.display === 'flex') { var pr = expPanel.getBoundingClientRect(), hr = host.getBoundingClientRect(); if (pr.left > hr.left) lx = Math.max(bar.offsetWidth / 2 + 12, (pr.left - hr.left) / 2) + 'px'; } if (bar.style.left !== lx) bar.style.left = lx; if (sel !== (state === 'home' ? xsel : -1)) sync(); }, 150);
-      // No side panel: picking a skill dresses the Sim for it, parks the plumbob there, and scrolls to that group of projects
-      openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); xsel = i; curE = i; setPose(i); sync();
-        var g = document.querySelectorAll('#sm-work .wk-grp')[i]; if (g) setTimeout(function () { if (state === 'home') g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, state === 'home' ? 650 : 1300); };
-      sync();
-    })();
-    // Only the home view scrolls; everything else (case studies, About, gallery) stays pinned to the top
+    // Only the home view scrolls; case studies, About and the gallery stay pinned to the top
     var de = document.documentElement;
     setInterval(function () { var galOn = typeof gal !== 'undefined' && gal && gal.style.display === 'flex'; var lock = state !== 'home' || galOn;
       sec.style.display = state === 'home' ? '' : 'none';
