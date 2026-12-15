@@ -3791,7 +3791,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     });
     list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.wk-card'); if (!r || r.classList.contains('nda')) return;
       var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
-    window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
+    render(0); window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
     // Anything that used to open the side panel now picks that tab and scrolls to the work instead
     openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
       setTimeout(function () { if (state === 'home') window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); }, state === 'home' ? 200 : 1300); };
