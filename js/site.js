@@ -3790,7 +3790,9 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       b.addEventListener('click', function () { hov = -1; if (k !== cur) { render(k); setPose(k); } });
     });
     list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.wk-card'); if (!r || r.classList.contains('nda')) return;
-      var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
+      var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); glideTo(0, function () { openCase(i, j); }); });
+    function glideTo(y, done) { var y0 = window.scrollY, dy = y - y0, d = Math.min(700, 260 + Math.abs(dy) * 0.25), t0 = performance.now(); if (Math.abs(dy) < 2 || RM) { window.scrollTo(0, y); done && done(); return; }
+      (function step(now) { var k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); window.scrollTo(0, y0 + dy * e); if (k < 1) requestAnimationFrame(step); else done && done(); })(t0); }
     render(0); window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
     // Anything that used to open the side panel now picks that tab and scrolls to the work instead
     openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
@@ -3805,10 +3807,10 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     stCss.textContent = '.cs-backwork{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:9px 16px 9px 12px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 16px -8px rgba(30,40,60,.3);font:inherit;font-family:' + FONTS + ';font-size:15px;font-weight:700;color:#1D1D1F;cursor:pointer;transition:transform .2s}.cs-backwork:hover{transform:translateX(-3px)}';
     document.head.appendChild(stCss);
     function addBack() { if (casePanel.querySelector('.cs-backwork')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'cs-backwork'; b.innerHTML = '<span aria-hidden="true">←</span> Back to my work';
-      b.addEventListener('click', function () { var i = curE; goHome(); setTimeout(function () { if (i >= 0 && i !== cur) render(i); window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 80 }); }, 60); });
+      b.addEventListener('click', function () { var i = curE; goHome(); if (i >= 0 && i !== cur) render(i); setTimeout(function () { glideTo(bar.getBoundingClientRect().top + window.scrollY - 80); }, 980); });
       casePanel.insertBefore(b, casePanel.firstChild); }
-    var oc = openCase; openCase = function (i, j) { var first = state !== 'case'; FADE_MODE = true; try { oc(i, j); } finally { FADE_MODE = false; } if (navCol) navCol.style.display = 'none'; if (state === 'case') { if (first) { snapTP(); xfade(); } addBack(); } };
-    var gh2 = goHome; goHome = function () { var wasCase = state === 'case'; if (wasCase) FADE_MODE = true; try { gh2.apply(this, arguments); } finally { FADE_MODE = false; } if (wasCase) { snapTP(); xfade(); } };
+    var oc = openCase; openCase = function (i, j) { var first = state !== 'case'; FADE_MODE = true; try { oc(i, j); } finally { FADE_MODE = false; } if (navCol) navCol.style.display = 'none'; if (state === 'case') addBack(); };
+    var gh2 = goHome; goHome = function () { var wasCase = state === 'case'; if (wasCase) FADE_MODE = true; try { gh2.apply(this, arguments); } finally { FADE_MODE = false; } };
     var gw = document.getElementById('go-work');
     if (gw) { gw.textContent = 'scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
       var go = function () { window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); };
