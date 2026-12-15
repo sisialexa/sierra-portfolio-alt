@@ -3635,7 +3635,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // the model's own camera, re-expressed in this scene
       var camRel = new THREE.Vector3(5.9525 - sp0.x, 2.5681 - sp0.y, 5.9864 - sp0.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), phi).multiplyScalar(S);
       var fwd = new THREE.Vector3(-0.0065, -0.0024, -0.0072).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), phi);
-      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.7, y: 2.78, ly: 1.9, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.6)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } })(); FOVH = CC.fov;
+      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 9.2, y: 2.36, ly: 1.48, fov: 30, yaw: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.6)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } })(); FOVH = CC.fov;
       camera.fov = FOVH; camera.position.copy(CAMH); look.copy(LOOKH); camera.lookAt(look); camera.updateProjectionMatrix();
       room.updateMatrixWorld(true); simGroup.updateMatrixWorld(true);
       if (DLIGHT) { room.updateMatrixWorld(true); var lp = new THREE.Vector3(), tp2 = new THREE.Vector3(); DLIGHT.getWorldPosition(lp); DLIGHT.target.getWorldPosition(tp2); var dirv = tp2.sub(lp).normalize(); var center = new THREE.Vector3(0, 1.2, -1.8); scene.attach(DLIGHT); DLIGHT.position.copy(center).addScaledVector(dirv, -22); scene.add(DLIGHT.target); DLIGHT.target.position.copy(center); DLIGHT.shadow.camera.near = 1; DLIGHT.shadow.camera.far = 50; DLIGHT.shadow.camera.left = -8; DLIGHT.shadow.camera.right = 8; DLIGHT.shadow.camera.top = 8; DLIGHT.shadow.camera.bottom = -8; DLIGHT.shadow.radius = 2; DLIGHT.shadow.camera.updateProjectionMatrix(); }
@@ -3675,7 +3675,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:0 40px 80px;min-height:50vh;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
       + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
       + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
-      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:56px 0 14px}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
+      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:-88px 0 14px;position:relative;z-index:5}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
       + '#sm-work .wk-list{margin-top:34px}#sm-work .wk-cnt{margin:22px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
       + '#sm-work .wk-list .wk-card{display:block;width:100%;margin:0 0 56px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font-family:' + FONTS + ';color:#1D1D1F;animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}#sm-work .wk-card.nda{cursor:default}'
       + '#sm-work .wk-stage{position:relative;display:flex;align-items:center;justify-content:center;height:clamp(300px,36vw,470px);border-radius:28px;overflow:hidden;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 0 0 1px rgba(0,0,0,.04)}'
@@ -3729,7 +3729,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '.sm-exp-lbl{display:none!important}'
       + '.cas-outer > img[alt="Sierra McRay"]{position:fixed!important;z-index:7}.sm-contact{position:fixed!important}'
       + '#sm-hdbg{position:fixed;left:0;right:0;top:0;height:66px;z-index:6;background:rgba(246,245,242,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.05);opacity:0;pointer-events:none;transition:opacity .25s}#sm-hdbg.on{opacity:1}'
-      + '#go-work.wk-go{cursor:pointer;pointer-events:auto;bottom:16px!important;font-size:19px!important;font-weight:600!important}#go-work.wk-go:hover{color:#1D1D1F!important}'
+      + '#go-work.wk-go{cursor:pointer;pointer-events:auto;bottom:calc(84px + 3vh)!important;font-size:19px!important;font-weight:600!important}#go-work.wk-go:hover{color:#1D1D1F!important}'
       + '@media (max-width:599px){#sm-work{padding:40px 12px 60px}#sm-work .wk-tabs{margin:50px 0 20px}#xbar{gap:2px;padding:5px}#xbar button{font-size:14px;padding:10px 14px;gap:6px}#xbar button i{width:7px;height:7px}#xbar .xb-pob{top:-40px;width:20px;height:31px;margin-left:-10px}'
       + '#sm-work .wk-list .xp-row{min-height:0;padding:16px}#sm-work .wk-list .xp-top{min-height:0;gap:14px}#sm-work .wk-list .xp-ic{width:60px!important;height:60px!important;border-radius:15px!important}#sm-work .wk-list .wk-t{font-size:18px}#sm-work .wk-list .xp-desc{font-size:14px!important}#go-work.wk-go{bottom:24px!important;font-size:15px!important}}';
     document.head.appendChild(css);
@@ -3791,7 +3791,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     });
     list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.wk-card'); if (!r || r.classList.contains('nda')) return;
       var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
-    window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
+    render(0); window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
     // Anything that used to open the side panel now picks that tab and scrolls to the work instead
     openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
       setTimeout(function () { if (state === 'home') window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); }, state === 'home' ? 200 : 1300); };
