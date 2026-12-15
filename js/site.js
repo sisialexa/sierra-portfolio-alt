@@ -3795,6 +3795,20 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     // Anything that used to open the side panel now picks that tab and scrolls to the work instead
     openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
       setTimeout(function () { if (state === 'home') window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); }, state === 'home' ? 200 : 1300); };
+    // Case studies: no slide to the side, no icon fly-over, no side dock. The page simply cross-fades and the case study sits centered.
+    if (navCol) navCol.style.display = 'none';
+    if (!PH) { casePanel.style.left = '82px'; casePanel.style.right = '82px'; }
+    var outerFade = document.querySelector('.cas-outer');
+    function snapTP() { tpStart = performance.now() - 1e7; }
+    function xfade() { if (outerFade && !RM) outerFade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); }
+    var stCss = document.createElement('style');
+    stCss.textContent = '.cs-backwork{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:9px 16px 9px 12px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 16px -8px rgba(30,40,60,.3);font:inherit;font-family:' + FONTS + ';font-size:15px;font-weight:700;color:#1D1D1F;cursor:pointer;transition:transform .2s}.cs-backwork:hover{transform:translateX(-3px)}';
+    document.head.appendChild(stCss);
+    function addBack() { if (casePanel.querySelector('.cs-backwork')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'cs-backwork'; b.innerHTML = '<span aria-hidden="true">←</span> Back to my work';
+      b.addEventListener('click', function () { var i = curE; goHome(); setTimeout(function () { if (i >= 0 && i !== cur) render(i); window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 80 }); }, 60); });
+      casePanel.insertBefore(b, casePanel.firstChild); }
+    var oc = openCase; openCase = function (i, j) { var first = state !== 'case'; FADE_MODE = true; try { oc(i, j); } finally { FADE_MODE = false; } if (navCol) navCol.style.display = 'none'; if (state === 'case') { if (first) { snapTP(); xfade(); } addBack(); } };
+    var gh2 = goHome; goHome = function () { var wasCase = state === 'case'; if (wasCase) FADE_MODE = true; try { gh2.apply(this, arguments); } finally { FADE_MODE = false; } if (wasCase) { snapTP(); xfade(); } };
     var gw = document.getElementById('go-work');
     if (gw) { gw.textContent = 'scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
       var go = function () { window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); };
