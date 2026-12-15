@@ -3675,8 +3675,9 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:56px 40px 80px;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
       + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
       + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
-      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:68px 0 26px}'
-      + '#sm-work .wk-cnt{margin:0 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}'
+      + '#sm-work .wk-tabs{position:sticky;top:56px;z-index:20;display:flex;justify-content:center;margin:68px 0 10px;pointer-events:none}#sm-work .wk-tabs #xbar{pointer-events:auto}'
+      + '#sm-work .wk-grp{padding-top:34px;scroll-margin-top:110px}#sm-work .wk-gh{display:flex;align-items:center;gap:10px;margin:0 6px 16px;font-size:22px;font-weight:800;letter-spacing:-.4px}#sm-work .wk-dot{width:12px;height:12px;border-radius:50%;flex:none}#sm-work .wk-n{font-size:14px;font-weight:600;color:#8E8E93;letter-spacing:0}'
+      
       + '#sm-work .wk-list .xp-row{min-height:176px;padding:24px 30px;margin:0 0 16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 30px -18px rgba(30,40,60,.35);animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}'
       + '#sm-work .wk-list .xp-row:hover{transform:scale(1.012);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 26px 46px -22px rgba(30,40,60,.45)}'
       + '#sm-work .wk-list .xp-top{min-height:128px;gap:22px}'
@@ -3686,7 +3687,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '#sm-work .wk-list .xp-chev{right:10px}#sm-work .wk-list .xp-chev svg{transform:scale(1.4)}'
       + '#sm-work .wk-list .xp-peek{right:34px}'
       + '#sm-work .wk-foot{margin-top:56px;padding-top:22px;border-top:1px solid rgba(0,0,0,.08);display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:#8E8E93}#sm-work .wk-foot a{color:#1D1D1F;font-weight:700;text-decoration:none}'
-      + '#xbar{position:relative;display:inline-flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -16px rgba(30,40,60,.4)}'
+      + '#xbar{position:relative;display:inline-flex;gap:10px;padding:8px;border-radius:999px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -16px rgba(30,40,60,.4)}'
       + '#xbar button{position:relative;border:0;cursor:pointer;font-family:' + FONTS + ';font-size:16px;font-weight:700;letter-spacing:-.2px;color:#1D1D1F;background:transparent;padding:12px 22px;border-radius:999px;display:flex;align-items:center;gap:9px;transition:background .2s;white-space:nowrap}'
       + '#xbar button i{width:10px;height:10px;border-radius:50%;flex:none}'
       + '#xbar button:hover{background:rgba(255,255,255,.9)}#xbar button.on{background:#fff;box-shadow:0 2px 10px -3px rgba(30,40,60,.3)}'
@@ -3703,32 +3704,34 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var sec = document.createElement('section'); sec.id = 'sm-work'; sec.setAttribute('aria-label', 'My work');
     var pob = '<div class="xb-pob" aria-hidden="true"><svg viewBox="0 0 26 40"><defs><linearGradient id="xbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF7A"/><stop offset=".5" stop-color="#5FD62E"/><stop offset="1" stop-color="#2A9A12"/></linearGradient></defs><path d="M13 0 26 20 13 40 0 20Z" fill="url(#xbg1)"/><path d="M13 0 13 40 0 20Z" fill="#fff" opacity=".22"/><path d="M0 20 26 20 13 40Z" fill="#000" opacity=".12"/></svg></div>';
     var tabs = '<div id="xbar" role="tablist" aria-label="Expertise">' + pob + EXP.map(function (e, i) { return '<button type="button" role="tab" data-x="' + i + '" aria-label="' + esc(e.n) + '"><i style="background:' + e.c + '"></i>' + esc(PH ? SHORT[e.n] || e.n : e.n) + '</button>'; }).join('') + '</div>';
-    sec.innerHTML = '<h2>My work</h2><p class="wk-sub">Pick an expertise to see its case studies.</p><div class="wk-tabs">' + tabs + '</div><div class="wk-cnt"></div><div class="wk-list xp-grp" role="tabpanel"></div>'
+    sec.innerHTML = '<h2>My work</h2><p class="wk-sub">Every case study, by expertise.</p><div class="wk-tabs">' + tabs + '</div><div class="wk-list xp-grp"></div>'
       + '<div class="wk-foot"><span>Sierra McRay · Product designer</span><a href="https://www.linkedin.com/in/sierra-mcray/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:sierramcray12@gmail.com">Email</a><a href="/assets/ad5b40a62c45baf7b3e1da440080e23c.pdf" target="_blank" rel="noopener">Résumé</a></div>';
     var outerEl = document.querySelector('.cas-outer'); if (outerEl && outerEl.parentNode) outerEl.parentNode.insertBefore(sec, outerEl.nextSibling); else document.body.appendChild(sec);
-    var list = sec.querySelector('.wk-list'), cnt = sec.querySelector('.wk-cnt'), bar = sec.querySelector('#xbar'), pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), cur = 0, hov = -1;
+    var list = sec.querySelector('.wk-list'), bar = sec.querySelector('#xbar'), pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), cur = 0, hov = -1;
     function rowHTML(i, j) { var e = EXP[i], p = e.p[j], st = ICON_STYLE[i], nda = isNDA(i, j), ph = DEVICE[p[0]] === 'phone';
       return '<button type="button" class="xp-row' + (nda ? ' nda" aria-disabled="true' : '') + '" data-i="' + i + '" data-j="' + j + '" style="--peekw:' + (ph ? '190px' : '380px') + '"><span class="xp-top">'
         + (PLOGO[p[0]] ? '<img class="xp-ic" src="' + PLOGO[p[0]] + '" alt="" style="flex:none;object-fit:cover;box-shadow:0 0 0 0.5px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.12)">' : '<span class="xp-ic" style="flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(' + st.top + '33,' + st.bot + '40);font-weight:800;font-size:28px;color:' + st.bot + '">' + esc(p[1].charAt(0)) + '</span>')
         + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span class="wk-t">' + esc(p[1]) + '</span><span class="xp-desc" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + esc(p[2]) + '</span></span>'
         + '<span class="xp-chev" style="position:absolute;top:50%;transform:translateY(-50%);display:flex;transition:opacity .2s">' + (nda ? '<span class="xp-ndab">' + NDA_LOCK + 'NDA</span>' : chev()) + '</span></span>'
         + (nda ? '' : '<span class="xp-peek" aria-hidden="true" style="--peek:' + (ph ? '46%' : '36%') + '"><span style="display:block;zoom:' + (ph ? 0.78 : 0.76) + '">' + deviceHTML(e, p, st) + '</span></span>') + '</button>'; }
-    function render(i) { cur = i; list.innerHTML = EXP[i].p.map(function (p, j) { return rowHTML(i, j); }).join('');
-      [].forEach.call(list.querySelectorAll('.xp-row'), function (r, k) { r.style.animationDelay = (k * 60) + 'ms'; });
-      cnt.textContent = EXP[i].p.length + ' projects in ' + EXP[i].n; sync(); }
+    list.innerHTML = EXP.map(function (e, i) { return '<div class="wk-grp" data-g="' + i + '"><h3 class="wk-gh"><span class="wk-dot" style="background:' + e.c + '"></span>' + esc(e.n) + ' <span class="wk-n">' + e.p.length + ' projects</span></h3>' + e.p.map(function (p, j) { return rowHTML(i, j); }).join('') + '</div>'; }).join('');
+    var grps = [].slice.call(list.querySelectorAll('.wk-grp')), lock = 0;
+    function render(i) { cur = i; sync(); }
+    function spy() { if (Date.now() < lock) return; var k = 0; grps.forEach(function (g, i) { if (g.getBoundingClientRect().top < window.innerHeight * 0.45) k = i; }); if (k !== cur) { cur = k; sync(); } }
+    window.addEventListener('scroll', spy, { passive: true });
     function place(k) { var b = btns[k]; if (b) pobEl.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; }
     function sync() { btns.forEach(function (b, k) { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur ? 'true' : 'false'); }); place(hov >= 0 ? hov : cur); }
     btns.forEach(function (b, k) {
       b.addEventListener('mouseenter', function () { hov = k; place(k); });
       b.addEventListener('mouseleave', function () { hov = -1; place(cur); });
-      b.addEventListener('click', function () { hov = -1; if (k !== cur) { render(k); setPose(k); } });
+      b.addEventListener('click', function () { hov = -1; render(k); setPose(k); lock = Date.now() + 900; grps[k].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
     list.addEventListener('click', function (ev) { var r = ev.target.closest && ev.target.closest('.xp-row'); if (!r || r.classList.contains('nda')) return;
       var i = +r.getAttribute('data-i'), j = +r.getAttribute('data-j'); window.scrollTo(0, 0); setTimeout(function () { openCase(i, j); }, 30); });
     render(0); window.addEventListener('resize', function () { place(cur); }); setTimeout(sync, 400);
     // Anything that used to open the side panel now picks that tab and scrolls to the work instead
-    openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); if (i !== cur) render(i); setPose(i);
-      setTimeout(function () { if (state === 'home') sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, state === 'home' ? 200 : 1300); };
+    openExp = function (i) { if (state === 'aboutp' || state === 'case') goHome(); render(i); setPose(i);
+      setTimeout(function () { if (state === 'home') { lock = Date.now() + 900; grps[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, state === 'home' ? 200 : 1300); };
     var gw = document.getElementById('go-work');
     if (gw) { gw.textContent = 'scroll for all my work ↓'; gw.classList.add('wk-go'); gw.setAttribute('role', 'button'); gw.tabIndex = 0;
       var go = function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
