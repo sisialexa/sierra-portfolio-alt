@@ -3676,7 +3676,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
       + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
       + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:56px 0 14px}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
-      + '#sm-work .wk-cnt{margin:22px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
+      + '#sm-work .wk-list{margin-top:24px}#sm-work .wk-cnt{margin:22px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
       + '#sm-work .wk-list .xp-row{min-height:176px;padding:24px 30px;margin:0 0 16px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 30px -18px rgba(30,40,60,.35);animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}'
       + '#sm-work .wk-list .xp-row:hover{transform:scale(1.012);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 26px 46px -22px rgba(30,40,60,.45)}'
       + '#sm-work .wk-list .xp-top{min-height:128px;gap:22px}'
@@ -3717,7 +3717,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
         + (nda ? '' : '<span class="xp-peek" aria-hidden="true" style="--peek:' + (ph ? '46%' : '36%') + '"><span style="display:block;zoom:' + (ph ? 0.78 : 0.76) + '">' + deviceHTML(e, p, st) + '</span></span>') + '</button>'; }
     function render(i) { cur = i; list.innerHTML = EXP[i].p.map(function (p, j) { return rowHTML(i, j); }).join('');
       [].forEach.call(list.querySelectorAll('.xp-row'), function (r, k) { r.style.animationDelay = (k * 60) + 'ms'; });
-      cnt.textContent = EXP[i].p.length + ' projects in ' + EXP[i].n; sec.classList.add('has-sel'); sync(); }
+      sec.classList.add('has-sel'); sync(); }
     function place(k) { var b = btns[k]; pobEl.classList.toggle('on', !!b); if (b) pobEl.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px'; }
     function sync() { btns.forEach(function (b, k) { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur ? 'true' : 'false'); }); place(hov >= 0 ? hov : cur); }
     btns.forEach(function (b, k) {
