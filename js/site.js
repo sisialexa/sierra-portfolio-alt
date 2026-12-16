@@ -3794,7 +3794,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     css.textContent = '#sm-work{max-width:1120px;margin:0 auto;padding:0 40px 80px;min-height:50vh;box-sizing:border-box;font-family:' + FONTS + ';color:#1D1D1F}'
       + '#sm-work h2{margin:0;text-align:center;font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.05}'
       + '#sm-work .wk-sub{margin:10px 0 0;text-align:center;font-size:17px;color:#6E6E73;font-weight:500}'
-      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:56px 0 14px}#sm-work .wk-hint{margin:0 0 8px}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
+      + '#sm-work .wk-tabs{display:flex;justify-content:center;margin:56px 0 14px}#sm-work .wk-hint{margin:0 0 8px}#sm-work .wk-outfit{margin:12px 0 0;text-align:center;font-size:14.5px;font-weight:600;letter-spacing:-.1px;color:#8E8E93}#sm-work.has-sel .wk-hint{display:none}#sm-work .xb-pob{opacity:0}#sm-work .xb-pob.on{opacity:1}'
       + '#sm-work .wk-list{margin-top:34px}#sm-work .wk-cnt{margin:22px 6px 12px;font-size:14px;font-weight:600;color:#8E8E93}#sm-work .wk-cnt:empty{display:none}'
       + '#sm-work .wk-list .wk-card{display:block;width:100%;margin:0 0 56px;padding:0;border:0;background:none;text-align:left;cursor:pointer;font-family:' + FONTS + ';color:#1D1D1F;animation:xpRow .45s cubic-bezier(.2,.8,.2,1) both}#sm-work .wk-card.nda{cursor:default}'
       + '#sm-work .wk-stage{position:relative;display:flex;align-items:center;justify-content:center;height:clamp(300px,36vw,470px);border-radius:28px;overflow:hidden;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 0 0 1px rgba(0,0,0,.04)}'
@@ -3857,7 +3857,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var sec = document.createElement('section'); sec.id = 'sm-work'; sec.setAttribute('aria-label', 'My work');
     var pob = '<div class="xb-pob" aria-hidden="true"><svg viewBox="0 0 26 40"><defs><linearGradient id="xbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C6FF7A"/><stop offset=".5" stop-color="#5FD62E"/><stop offset="1" stop-color="#2A9A12"/></linearGradient></defs><path d="M13 0 26 20 13 40 0 20Z" fill="url(#xbg1)"/><path d="M13 0 13 40 0 20Z" fill="#fff" opacity=".22"/><path d="M0 20 26 20 13 40Z" fill="#000" opacity=".12"/></svg></div>';
     var tabs = '<div id="xbar" role="tablist" aria-label="Expertise">' + pob + EXP.map(function (e, i) { return '<button type="button" role="tab" data-x="' + i + '" aria-label="' + esc(e.n) + '"><i style="background:' + e.c + '"></i>' + esc(PH ? SHORT[e.n] || e.n : e.n) + '</button>'; }).join('') + '</div>';
-    sec.innerHTML = '<div class="wk-tabs">' + tabs + '</div><p class="wk-sub wk-hint">Pick an expertise to see its case studies.</p><div class="wk-cnt"></div><div class="wk-list xp-grp" role="tabpanel"></div>'
+    sec.innerHTML = '<div class="wk-tabs">' + tabs + '</div><p class="wk-outfit"><span aria-hidden="true">✨</span> Psst! My Sim changes into a new outfit for each one.</p><p class="wk-sub wk-hint">Pick an expertise to see its case studies.</p><div class="wk-cnt"></div><div class="wk-list xp-grp" role="tabpanel"></div>'
       + '<div class="wk-foot"><span>Sierra McRay · Product designer</span><a href="https://www.linkedin.com/in/sierra-mcray/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:sierramcray12@gmail.com">Email</a><a href="/assets/ad5b40a62c45baf7b3e1da440080e23c.pdf" target="_blank" rel="noopener">Résumé</a></div>';
     var outerEl = document.querySelector('.cas-outer'); if (outerEl && outerEl.parentNode) outerEl.parentNode.insertBefore(sec, outerEl.nextSibling); else document.body.appendChild(sec);
     var list = sec.querySelector('.wk-list'), cnt = sec.querySelector('.wk-cnt'), bar = sec.querySelector('#xbar'), pobEl = bar.querySelector('.xb-pob'), btns = [].slice.call(bar.querySelectorAll('button')), cur = -1, hov = -1;
@@ -3923,11 +3923,15 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     function snapTP() { tpStart = performance.now() - 1e7; }
     function xfade() { if (outerFade && !RM) outerFade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' }); }
     var stCss = document.createElement('style');
-    stCss.textContent = '.cs-backwork{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:9px 16px 9px 12px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 16px -8px rgba(30,40,60,.3);font:inherit;font-family:' + FONTS + ';font-size:15px;font-weight:700;color:#1D1D1F;cursor:pointer;transition:transform .2s}.cs-backwork:hover{transform:translateX(-3px)}';
+    stCss.textContent = '.cs-toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;align-self:stretch;margin:0 0 4px}.cs-toprow .cs-backwork{margin:0}.cs-lights{gap:7px!important;padding:9px 16px 9px 13px!important}.cs-backwork{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:9px 16px 9px 12px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 16px -8px rgba(30,40,60,.3);font:inherit;font-family:' + FONTS + ';font-size:15px;font-weight:700;color:#1D1D1F;cursor:pointer;transition:transform .2s}.cs-backwork:hover{transform:translateX(-3px)}';
     document.head.appendChild(stCss);
     function addBack() { if (casePanel.querySelector('.cs-backwork')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'cs-backwork'; b.innerHTML = '<span aria-hidden="true">←</span> Back to my work';
       b.addEventListener('click', function () { var i = curE; goHome(); if (i >= 0 && i !== cur) render(i); setTimeout(function () { var by = bar.getBoundingClientRect().top + window.scrollY - 80; if (window.scrollY < by - 40) glideTo(by); }, 620); });
-      casePanel.insertBefore(b, casePanel.firstChild); }
+      var row = document.createElement('div'); row.className = 'cs-toprow'; row.appendChild(b);
+      var lt = document.createElement('button'); lt.type = 'button'; lt.className = 'cs-backwork cs-lights'; var lamp = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 6 0 0 1 14 0z"/><path d="M12 10v10M8 21h8"/></svg>';
+      function lbl() { var d = document.documentElement.classList.contains('sm-dark'); lt.innerHTML = lamp + (d ? ' Turn the lights on' : ' Turn the lights off'); lt.setAttribute('aria-pressed', d ? 'false' : 'true'); } lbl();
+      lt.addEventListener('click', function () { if (window.smToggleDark) window.smToggleDark(); }); window.addEventListener('sm-dark', lbl); row.appendChild(lt);
+      casePanel.insertBefore(row, casePanel.firstChild); }
     // The case study slides in over the page from the right, right where the visitor is, and slides back out to the same spot
     var ovOn = false, ovY = 0, ovBusy = false, ovTop = false, SL = 800, SLE = 'cubic-bezier(.65,0,.35,1)';
     var ph = document.createElement('div'); ph.setAttribute('aria-hidden', 'true');
@@ -4022,7 +4026,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
 (function () {
   var BG = '#121215', LN = '#1C1C21', T1 = '#F2F2F5', T2 = '#A1A1A8', SF = '#1C1C20', SF2 = '#26262B';
   var grid = 'background-color:' + BG + '!important;background-image:linear-gradient(to right,' + LN + ' 2px,transparent 2px),linear-gradient(to bottom,' + LN + ' 2px,transparent 2px)!important';
-  var INV = 'filter:invert(1) hue-rotate(180deg)';
+  var INV = 'filter:invert(1) hue-rotate(180deg)', SOFT = 'filter:invert(.88) hue-rotate(180deg)', UNSOFT = 'filter:hue-rotate(180deg) invert(1) contrast(1.3158)';
   var css = ''
     + 'html.sm-dk-anim,html.sm-dk-anim body,html.sm-dk-anim *{transition:background-color .55s ease,color .55s ease,border-color .55s ease,box-shadow .55s ease,filter .55s ease!important}'
     + 'html.sm-dark{' + grid + ';color-scheme:dark}'
@@ -4037,18 +4041,20 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     + 'html.sm-dark .st-name{color:#EEF2FA}html.sm-dark .st-role{color:#9FB0CC}'
     + 'html.sm-dark .st-badge{background:radial-gradient(circle at 35% 30%,#3A404C,#272B33 60%,#1C1F25);box-shadow:0 0 0 3px #2A2D35,0 3px 8px rgba(0,0,0,.5)}'
     + 'html.sm-dark .st-hex .o{background:#2A2D35}html.sm-dark .st-hex .i{background:radial-gradient(circle at 50% 30%,#3B4656,#2A3340 60%,#1F2630)}'
-    + 'html.sm-dark .sm-bulb button,html.sm-dark .sm-rot button{' + INV + '}'
+    + 'html.sm-dark .sm-bulb button,html.sm-dark .sm-rot button{' + SOFT + '}'
     + 'html.sm-dark #sm-work{color:' + T1 + '}html.sm-dark #sm-work .wk-sub,html.sm-dark #sm-work .wk-cnt,html.sm-dark #sm-work .wk-r,html.sm-dark #sm-work .wk-foot{color:' + T2 + '}'
     + 'html.sm-dark #sm-work .wk-list .wk-card,html.sm-dark #sm-work .wk-h,html.sm-dark #sm-work .wk-list .wk-t,html.sm-dark #sm-work .wk-foot a{color:' + T1 + '}'
-    + 'html.sm-dark #sm-work .wk-nm{color:#C7C7CC}html.sm-dark #sm-work .wk-tag{color:#C7C7CC;background:rgba(255,255,255,.08)}'
+    + 'html.sm-dark #sm-work .wk-outfit{color:' + T2 + '}html.sm-dark #sm-work .wk-nm{color:#C7C7CC}html.sm-dark #sm-work .wk-tag{color:#C7C7CC;background:rgba(255,255,255,.08)}'
     + 'html.sm-dark #sm-work .wk-list .xp-row{background:' + SF + ';box-shadow:0 0 0 1px rgba(255,255,255,.06)}html.sm-dark #sm-work .wk-list .xp-desc{color:' + T2 + '!important}'
     + 'html.sm-dark #sm-work .wk-stage{filter:brightness(.9) saturate(.95)}html.sm-dark #sm-work .wk-foot{border-top-color:rgba(255,255,255,.1)}'
     + 'html.sm-dark #xbar{background:rgba(38,38,43,.9);box-shadow:0 0 0 1px rgba(255,255,255,.06)}html.sm-dark #xbar button{color:' + T1 + '}html.sm-dark #xbar button:hover{background:rgba(255,255,255,.08)}html.sm-dark #xbar button.on{background:#3A3A41;box-shadow:none}'
     + 'html.sm-dark .cs-tip{background:' + SF + ';box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}html.sm-dark .cs-tip b{color:' + T1 + '}html.sm-dark .cs-tip span{color:' + T2 + '}'
     // long panels (case studies, About me, gallery): invert, then flip media back so photos/mockups keep true colors
     + 'html.sm-dark .sm-phl{color:' + T1 + '!important}html.sm-dark .sm-phg{color:' + T2 + '!important;background:rgba(255,255,255,.08)!important}html.sm-dark .sm-galbd{background:rgba(0,0,0,.6)!important}'
-    + 'html.sm-dark .sm-inv{' + INV + '}'
-    + 'html.sm-dark .sm-inv img,html.sm-dark .sm-inv video,html.sm-dark .sm-inv canvas,html.sm-dark .sm-inv iframe,html.sm-dark .sm-inv picture,html.sm-dark .sm-inv [style*="url("]{' + INV + '!important}'
+    + 'html.sm-dark .sm-inv{' + SOFT + '}'
+    + 'html.sm-dark .sm-inv img,html.sm-dark .sm-inv video,html.sm-dark .sm-inv canvas,html.sm-dark .sm-inv iframe,html.sm-dark .sm-inv picture,html.sm-dark .sm-inv [style*="url("]{' + UNSOFT + '!important}'
+    // dark demo windows inside case studies keep their designed look (their deepest blacks still lift to charcoal)
+    + 'html.sm-dark .sm-inv .cs-win,html.sm-dark .sm-inv .obx-win,html.sm-dark .sm-inv .gmx-vp,html.sm-dark .sm-inv .bwx-vp,html.sm-dark .sm-inv .scx-hero,html.sm-dark .sm-inv .scx-win,html.sm-dark .sm-inv .scx-walk,html.sm-dark .sm-inv .gf-hero,html.sm-dark .sm-inv .gf-vid,html.sm-dark .sm-inv .gy-ph,html.sm-dark .sm-inv .gf-hm,html.sm-dark .sm-inv .gf-si,html.sm-dark .sm-inv .gf-anat{' + UNSOFT + '!important}html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat),html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) img,html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) video,html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) canvas,html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) iframe,html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) picture,html.sm-dark .sm-inv :is(.cs-win,.obx-win,.gmx-vp,.bwx-vp,.scx-hero,.scx-win,.scx-walk,.gf-hero,.gf-vid,.gy-ph,.gf-hm,.gf-si,.gf-anat) [style*=\"url(\"]{filter:none!important}'
     + 'html.sm-dark .sm-inv picture img{filter:none!important}html.sm-dark .sm-inv .sm-inv img,html.sm-dark .sm-inv .sm-inv video{filter:none!important}'
     + '.sm-lamptip{position:fixed;z-index:80;pointer-events:none;padding:7px 12px;border-radius:999px;background:#1D1D1F;color:#fff;font:700 13px/1 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.1px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,-140%) scale(.96);transition:opacity .15s ease,transform .15s ease;white-space:nowrap}'
     + '.sm-lamptip.on{opacity:1;transform:translate(-50%,-150%) scale(1)}html.sm-dark .sm-lamptip{background:#F2F2F5;color:#121215}';
@@ -4056,6 +4062,6 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   var on = false; try { on = localStorage.getItem('sm-dark') === '1'; } catch (e) {}
   window.__smDarkT = on ? 1 : 0; document.documentElement.classList.toggle('sm-dark', on);
   var tmr = null;
-  window.smSetDark = function (v) { v = !!v; if (v === document.documentElement.classList.contains('sm-dark')) return; var h = document.documentElement; h.classList.add('sm-dk-anim'); h.classList.toggle('sm-dark', v); window.__smDarkT = v ? 1 : 0; try { localStorage.setItem('sm-dark', v ? '1' : '0'); } catch (e) {} clearTimeout(tmr); tmr = setTimeout(function () { h.classList.remove('sm-dk-anim'); }, 700); };
+  window.smSetDark = function (v) { v = !!v; if (v === document.documentElement.classList.contains('sm-dark')) return; var h = document.documentElement; h.classList.add('sm-dk-anim'); h.classList.toggle('sm-dark', v); window.__smDarkT = v ? 1 : 0; try { localStorage.setItem('sm-dark', v ? '1' : '0'); } catch (e) {} clearTimeout(tmr); tmr = setTimeout(function () { h.classList.remove('sm-dk-anim'); }, 700); try { window.dispatchEvent(new CustomEvent('sm-dark', { detail: v })); } catch (e) {} };
   window.smToggleDark = function () { window.smSetDark(!document.documentElement.classList.contains('sm-dark')); };
 })();
