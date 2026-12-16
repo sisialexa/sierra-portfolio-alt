@@ -3571,7 +3571,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -98, z: 108, r: 1.45, u: 215, sofa: 108 };
         var sofa = m.getObjectByName('Sofa_Daybed') || m.getObjectByName('Sofa Daybed'); if (sofa && A.sofa) sofa.position.z += A.sofa;
         gload('/assets/arcade_cabinet.glb', function (g) { var a = g.scene; a.name = 'Arcade Cabinet';
-          a.traverse(function (o) { if (o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; var mt = o.material; if (mt && mt.map) mt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+          a.traverse(function (o) { if (o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; var mt = o.material; if (mt && mt.map) mt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (mt && mt.color && mt.color.r > 0.6 && mt.color.g > 0.6 && mt.color.b > 0.6) { mt.color.multiplyScalar(window.ARC_WHITE || 0.6); if (mt.envMapIntensity != null) mt.envMapIntensity *= 0.7; if (mt.clearcoat != null) mt.clearcoat *= 0.35; mt.roughness = Math.max(mt.roughness || 0, 0.55); } } });
           var hold = new THREE.Group(); hold.add(a); a.scale.setScalar(A.u); hold.position.set(A.x, 0, A.z); hold.rotation.y = A.r; hold.scale.setScalar(0.001); host.add(hold);
           var t0 = performance.now() + 1400; (function grow() { var k = Math.min(1, Math.max(0, (performance.now() - t0) / 520)), e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 4.2) : 1; hold.scale.setScalar(Math.max(0.001, e)); if (k < 1) requestAnimationFrame(grow); })();
         }); })();
