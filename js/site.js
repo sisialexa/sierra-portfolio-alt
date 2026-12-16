@@ -3567,6 +3567,13 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           sh.vertexShader = 'uniform mat4 uToGrid;\nvarying vec2 vGridP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGridP = (uToGrid * vec4(position, 1.0)).xz;');
           sh.fragmentShader = 'varying vec2 vGridP;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 gw = fwidth(vGridP) * 0.9; vec2 gd = abs(fract(vGridP - 0.5) - 0.5) / max(gw, vec2(1e-4)); float gl = 1.0 - clamp(min(gd.x, gd.y), 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.46 * gl; }'); };
         mt.customProgramCacheKey = function () { return 'floorgrid'; }; mt.needsUpdate = true; })();
+      // Arcade cabinet between the mirror and the daybed (sized to sit just below the mirror)
+      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: 84, z: 208, r: 0.72, u: 125 };
+        gload('/assets/arcade_cabinet.glb', function (g) { var a = g.scene; a.name = 'Arcade Cabinet';
+          a.traverse(function (o) { if (o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; var mt = o.material; if (mt && mt.map) mt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
+          var hold = new THREE.Group(); hold.add(a); a.scale.setScalar(A.u); hold.position.set(A.x, 0, A.z); hold.rotation.y = A.r; hold.scale.setScalar(0.001); host.add(hold);
+          var t0 = performance.now() + 1400; (function grow() { var k = Math.min(1, Math.max(0, (performance.now() - t0) / 520)), e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 4.2) : 1; hold.scale.setScalar(Math.max(0.001, e)); if (k < 1) requestAnimationFrame(grow); })();
+        }); })();
       // ALT hero: no walls, window, city or door; the floor only catches shadows, so the furniture sits on the page
       (function () { var drop = /^(Wall|Baseboard|Window[ _]Mullion|Window[ _]Frame|City[ _]|Tower[ _]Base|Lit[ _]Window|Light[ _]Patch|Door[ _])/;
         var kill = []; m.traverse(function (o) { if (drop.test(o.name)) kill.push(o); }); kill.forEach(function (o) { o.visible = false; });
