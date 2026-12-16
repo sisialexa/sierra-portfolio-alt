@@ -48,7 +48,7 @@ function buildIntroHTML() {
     return '<button type="button" class="st-hex" aria-label="Trait: ' + t[1] + '" style="left:' + pos[k][0] + 'px;top:' + pos[k][1] + 'px"><span class="o"></span><span class="i">' + TRAIT_SVG[t[0]] + '</span>'
       + '<span class="st-tip" style="top:' + (pos[k][1] ? 74 : 72) + 'px"><b>' + t[1] + '</b></span></button>';
   }).join('');
-  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
+  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">I bring imagination to life through intentional design.</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
 }
 
 var PAGEZ = 1;
@@ -3376,6 +3376,21 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     if (ARC.on || (ARC.z && ARC.z.dir > 0)) { camera.updateMatrixWorld(true); var pl = ARC.plane, rc = renderer.domElement.getBoundingClientRect(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, v = new THREE.Vector3();
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (s) { v.set(s[0] * ARC.PW / 2, s[1] * ARC.PH / 2, 0); pl.localToWorld(v); v.project(camera); var x = rc.left + (v.x + 1) / 2 * rc.width, y = rc.top + (1 - v.y) / 2 * rc.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
       var zz = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1; x0 /= zz; x1 /= zz; y0 /= zz; y1 /= zz; var cs = A.canvas.style; cs.left = x0 + 'px'; cs.top = y0 + 'px'; cs.width = (x1 - x0) + 'px'; cs.height = (y1 - y0) + 'px'; var bar = ARC.ov.firstChild.nextSibling ? ARC.ov.querySelector('.bar') : null; if (bar) { bar.style.left = x0 + 'px'; bar.style.width = (x1 - x0) + 'px'; bar.style.top = (y1 + 16) + 'px'; } } }
+
+  // ALT: keep the trait badges clear of the arcade — if the cabinet's top runs into them, ease the camera back a touch
+  var FIT = { k: 1, dy: 0, box: null, rug: null, v: new THREE.Vector3() };
+  function fitTick() { var a = window.__arcade; if (PH || !a || ARC.on || ARC.z || state !== 'home' || window.scrollY > 40) return; var hold = a.parent; if (BUILD || !hold || Math.abs(hold.scale.x - 1) > 1e-3) return;
+    var el = nameTab.querySelector('.st-cluster') || nameTab, tr = el.getBoundingClientRect(); if (!tr.height) return;
+    if (!FIT.box || FIT.box.max.y - FIT.box.min.y < 0.5) { a.updateMatrixWorld(true); FIT.box = new THREE.Box3().setFromObject(a); if (FIT.box.max.y - FIT.box.min.y < 0.5) return; }
+    var b = FIT.box, rc = renderer.domElement.getBoundingClientRect(), top = 1e9, x0 = 1e9, x1 = -1e9;
+    for (var i = 0; i < 4; i++) { FIT.v.set(i & 1 ? b.max.x : b.min.x, b.max.y, i & 2 ? b.max.z : b.min.z).project(camera); var x = rc.left + (FIT.v.x + 1) / 2 * rc.width, y = rc.top + (1 - FIT.v.y) / 2 * rc.height; top = Math.min(top, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+    var needV = tr.bottom + 18 - top, need = (x1 > tr.left - 10 && x0 < tr.right + 10) ? needV : Math.min(needV, -1);
+    // free space under the rug (in px): slide the room down into it first, and only zoom out once it is used up
+    if (FIT.rug === null) { var rn = room.getObjectByName('Round Rug') || room.getObjectByName('Round_Rug'); FIT.rug = rn || false; } var bot = -1e9; if (FIT.rug) { var rb = new THREE.Box3().setFromObject(FIT.rug); for (var j = 0; j < 4; j++) { FIT.v.set(j & 1 ? rb.max.x : rb.min.x, rb.min.y, j & 2 ? rb.max.z : rb.min.z).project(camera); bot = Math.max(bot, rc.top + (1 - FIT.v.y) / 2 * rc.height); } }
+    var space = bot > -1e8 ? rc.bottom - 26 - bot : 0;
+    if (need > 0) { if (space > 3) FIT.dy = Math.min(0.9, FIT.dy + Math.min(0.06, Math.min(need, space) * 0.004)); else FIT.k = Math.min(1.4, FIT.k + Math.min(0.05, need * 0.0018)); }
+    else if (needV < -48) { if (FIT.k > 1) FIT.k = Math.max(1, FIT.k - 0.0015); else if (FIT.dy > 0) FIT.dy = Math.max(0, FIT.dy - 0.002); }
+    if (space < -2 && FIT.dy > 0) FIT.dy = Math.max(0, FIT.dy - 0.004); }
   function floorLampTick() { if (!FLAMP || FLAMP === 1 || FLAMP.done) return; var k = Math.min(1, (performance.now() - FLAMP.t0) / 520), s = k * (1 + 0.28 * Math.sin(k * Math.PI)); FLAMP.g.scale.setScalar(Math.max(0.001, s)); if (k >= 1) FLAMP.done = true; }
   // ALT: 3D side of dark mode — dims the room, switches the floor lamp on, click/tap the lamp to toggle
   var DARK = { k: window.__smDarkT || 0, exp0: null, pl: null, ray: new THREE.Raycaster(), v2: new THREE.Vector2(), hov: false, tip: null, init: false, scr: [] };
@@ -3605,7 +3620,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var pO = (CARD && pushDir > 0) ? 0 : ease(sub(tp, 0.25, 0.85)); casePanel.style.opacity = pO.toFixed(3); if (csRail) { csRail.style.opacity = pO.toFixed(3); csRail.style.transform = casePanel.style.transform; csRail.style.pointerEvents = pO > 0.5 && state === 'case' ? 'auto' : 'none'; } casePanel.style.transform = 'translate3d(' + (CARD ? ((1 - dT) * 120) : ((1 - dT) * (W - DOCKW) * 0.55)).toFixed(1) + 'px,0,0)'; casePanel.style.pointerEvents = (state === 'case' && tp === 1) ? 'auto' : 'none';
     if (state === 'case' && !panelShown && tp > 0.8) { showPanel(true); bulb.style.top = '94px'; bulb.style.right = 'auto'; bulb.style.left = ((CARD ? W - SLV / 2 : 18 + DOCKW / 2) - 26) + 'px'; backBtn.style.left = ((CARD ? W - SLV / 2 : 18 + DOCKW / 2) - 26) + 'px'; backBtn.style.display = 'block'; }
     var dTr = dT; if (CARD) dT = 0;
-    var kf = !PH && window.__fit && camera.aspect < 1.88 ? 1.88 / camera.aspect : 1; var sh = !PH && window.__fit && window.innerHeight < 880 ? (880 - window.innerHeight) / 880 : 0; kf *= 1 + sh * 0.7; var dyh = sh * 1.3; var cfx = LOOKH.x + (CAMH.x - LOOKH.x) * kf, cfy = LOOKH.y + (CAMH.y - LOOKH.y) * kf, cfz = LOOKH.z + (CAMH.z - LOOKH.z) * kf;
+    var kf = !PH && window.__fit && camera.aspect < 1.88 ? 1.88 / camera.aspect : 1; var sh = !PH && window.__fit && window.innerHeight < 880 ? (880 - window.innerHeight) / 880 : 0; kf *= 1 + sh * 0.7; kf *= (typeof FIT !== 'undefined' && FIT) ? FIT.k : 1; var dyh = sh * 1.3 + ((typeof FIT !== 'undefined' && FIT) ? FIT.dy : 0); var cfx = LOOKH.x + (CAMH.x - LOOKH.x) * kf, cfy = LOOKH.y + (CAMH.y - LOOKH.y) * kf, cfz = LOOKH.z + (CAMH.z - LOOKH.z) * kf;
     cfy += dyh; camera.position.set(cfx + (COLX - cfx) * dT, cfy + (2.6 - cfy) * dT, cfz + (10.7 - cfz) * dT); look.set(LOOKH.x + (COLX - LOOKH.x) * dT, (LOOKH.y + dyh) + (2.65 - LOOKH.y - dyh) * dT, LOOKH.z + (0 - LOOKH.z) * dT); camera.lookAt(look);
     var fv = FOVH + (34 - FOVH) * dT; if (Math.abs(camera.fov - fv) > 0.001) { camera.fov = fv; camera.updateProjectionMatrix(); } dT = dTr;
     var dockCx = 18 + DOCKW / 2; var panTgt = (state === 'exp' || state === 'about') ? (PRESET === 'model' ? compPan(W, H) : (Math.min(320, W * 0.40) + 14) * 0.8) : ((state === 'case' && !CARD) ? panS : (PRESET === 'model' ? W * (window.CASOFF ? window.CASOFF.x : (PH ? 0.12 : 0.07)) : 0)); panS += (panTgt - panS) * (reduce ? 1 : 0.12); camera.setViewOffset(W, H, CARD ? panS : (W / 2 - dockCx) * dT + panS * (1 - dT), (PRESET === 'model' ? H * (window.CASOFF ? window.CASOFF.y : 0) * (1 - dT) : 0), W, H);
@@ -3645,7 +3660,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     placePreview();
     if (state !== 'exp' && devEl.style.opacity === '1') { devEl.style.opacity = '0'; devKey = null; }
     if (CARD) { var hid = state === 'case' || flyBack; icons.concat(projDiscs).forEach(function (o) { if (hid) o.visible = false; else if (o.userData.kind === 'exp') o.visible = true; }); labels.forEach(function (L) { L.b.style.visibility = hid ? 'hidden' : ''; }); }
-    floorLamp(); floorLampTick(); darkTick(); simLook(); arcTick(); renderer.render(scene, camera);
+    floorLamp(); floorLampTick(); darkTick(); simLook(); arcTick(); fitTick(); renderer.render(scene, camera);
   }
   if (PRESET === 'model' && MODEL_URL) {
     gload(MODEL_URL, function (gltf) {
@@ -3676,7 +3691,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           sh.fragmentShader = 'varying vec2 vGridP;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 gw = fwidth(vGridP) * 0.9; vec2 gd = abs(fract(vGridP - 0.5) - 0.5) / max(gw, vec2(1e-4)); float gl = 1.0 - clamp(min(gd.x, gd.y), 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.46 * gl; }'); };
         mt.customProgramCacheKey = function () { return 'floorgrid'; }; mt.needsUpdate = true; })();
       // Arcade cabinet between the mirror and the daybed (sized to sit just below the mirror)
-      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -20, z: 160, r: 1.45, u: 182 };
+      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -5, z: 175, r: 1.45, u: 172 };
         var sofa = m.getObjectByName('Sofa_Daybed') || m.getObjectByName('Sofa Daybed'); if (sofa) sofa.visible = false;
         var SC = window.SCOOT != null ? window.SCOOT : 0; mir.position.x -= SC; mir.position.z += SC;
         // taller mirror, same width: stretch it upward and keep its feet on the floor
