@@ -3568,7 +3568,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           sh.fragmentShader = 'varying vec2 vGridP;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 gw = fwidth(vGridP) * 0.9; vec2 gd = abs(fract(vGridP - 0.5) - 0.5) / max(gw, vec2(1e-4)); float gl = 1.0 - clamp(min(gd.x, gd.y), 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.46 * gl; }'); };
         mt.customProgramCacheKey = function () { return 'floorgrid'; }; mt.needsUpdate = true; })();
       // Arcade cabinet between the mirror and the daybed (sized to sit just below the mirror)
-      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -98, z: 108, r: 2.0, u: 215, sofa: 108 };
+      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -98, z: 108, r: 1.45, u: 215, sofa: 108 };
         var sofa = m.getObjectByName('Sofa_Daybed') || m.getObjectByName('Sofa Daybed'); if (sofa && A.sofa) sofa.position.z += A.sofa;
         gload('/assets/arcade_cabinet.glb', function (g) { var a = g.scene; a.name = 'Arcade Cabinet';
           a.traverse(function (o) { if (o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; var mt = o.material; if (mt && mt.map) mt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); } });
