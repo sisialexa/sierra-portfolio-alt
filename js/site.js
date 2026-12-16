@@ -3309,6 +3309,29 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       var oh = poseBand(poseObj[0], poseFrame, 0, 0.06), nh = poseBand(r, poseFrame, 0, 0.06); if (oh && nh) { r.position.x += oh.x - nh.x; r.position.z += oh.z - nh.z; } r.position.y += ob.min.y - nb.min.y; r.updateMatrixWorld(true); var hd = poseBand(r, sim.g, 0.86, 1); if (hd) r.userData.head = hd;
       r.visible = false; poseObj[i] = r; var l = poseLoading[i]; poseLoading[i] = null; l.forEach(function (f) { f && f(); }); }, undefined, function () { poseLoading[i] = null; }); }
   function showPose(i) { Object.keys(poseObj).forEach(function (k) { poseObj[k].visible = +k === i; }); poseShown = i; if (sim.pbw) { var h = i === 0 ? sim.pbw.userData.home : poseObj[i].userData.head; if (h) { sim.pbw.position.x = h.x; sim.pbw.position.z = h.z; } } }
+  // ALT: tall floor lamp between the plant and the desk, toward the back (matches the shelf's mushroom lamp)
+  var FLAMP = null;
+  function floorLamp() { if (FLAMP || PRESET !== 'model' || BUILD || !room || !poseObj[0]) return; var gb = function (n) { return room.getObjectByName(n) || room.getObjectByName(n.replace(/ /g, '_')); };
+    var plant = gb('Group'), desk = gb('Desk Setup'); if (!plant || !desk) return; FLAMP = 1; room.updateMatrixWorld(true);
+    var pb = new THREE.Box3().setFromObject(plant), db = new THREE.Box3().setFromObject(desk), sb = pb.clone(); if (pb.isEmpty() || db.isEmpty() || sb.isEmpty()) { FLAMP = null; return; }
+    var cr = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); cr.y = 0; cr.normalize(); var fw = new THREE.Vector3(); camera.getWorldDirection(fw); fw.y = 0; fw.normalize();
+    function ext(b, ax, mx) { var v = mx ? -1e9 : 1e9; for (var i = 0; i < 8; i++) { var c = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, b.min.y, i & 2 ? b.max.z : b.min.z), d = c.dot(ax); v = mx ? Math.max(v, d) : Math.min(v, d); } return v; }
+    var LP = window.FLAMP_POS || {}, L = (pb.max.y - pb.min.y) * 1.38 * (LP.h || 1), floorY = Math.min(pb.min.y, db.min.y);
+    var pc = pb.getCenter(new THREE.Vector3()), sx = (ext(pb, cr, true) * 0.5 + ext(db, cr, false) * 0.5) + (LP.dx != null ? LP.dx : 0.14) * L, sz = pc.dot(fw) + (LP.back != null ? LP.back : 0.35) * L + (LP.dz || 0) * L;
+    var pos = cr.clone().multiplyScalar(sx).add(fw.clone().multiplyScalar(sz)); pos.y = floorY;
+    var dome = gb('Lamp Dome'), stem = gb('Lamp Stem'), dm = dome && dome.isMesh ? dome.material : null, stm = stem && stem.isMesh ? stem.material : null;
+    var white = stm ? stm.clone() : new THREE.MeshPhysicalMaterial({ color: 0xf4f3f1, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), shadeM = dm ? dm.clone() : white.clone();
+    var bulbM = new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffe2b0, emissiveIntensity: 0.35, roughness: 0.4 });
+    var g = new THREE.Group(); g.name = 'Floor Lamp';
+    var baseP = [[0, 0], [0.085, 0], [0.095, 0.006], [0.098, 0.014], [0.092, 0.022], [0.06, 0.03], [0.014, 0.034], [0, 0.034]].map(function (p) { return new THREE.Vector2(p[0] * L, p[1] * L); });
+    var base = new THREE.Mesh(new THREE.LatheGeometry(baseP, 64), white); g.add(base);
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.0075 * L, 0.009 * L, 0.86 * L, 24), white); pole.position.y = 0.03 * L + 0.43 * L; g.add(pole);
+    var shP = []; for (var i = 0; i <= 24; i++) { var a = i / 24 * Math.PI / 2; shP.push(new THREE.Vector2(Math.cos(a) * 0.125 * L, Math.sin(a) * 0.105 * L)); } shP.unshift(new THREE.Vector2(0.118 * L, -0.008 * L));
+    var shade = new THREE.Mesh(new THREE.LatheGeometry(shP, 64), shadeM); shade.position.y = 0.88 * L; g.add(shade); shadeM.side = THREE.DoubleSide;
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03 * L, 24, 16), bulbM); bulb.position.y = 0.875 * L; g.add(bulb);
+    g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.position.copy(pos); g.scale.setScalar(0.001); scene.add(g);
+    FLAMP = { g: g, bulb: bulbM, shade: shadeM, t0: performance.now() }; window.__floorLamp = FLAMP; }
+  function floorLampTick() { if (!FLAMP || FLAMP === 1 || FLAMP.done) return; var k = Math.min(1, (performance.now() - FLAMP.t0) / 520), s = k * (1 + 0.28 * Math.sin(k * Math.PI)); FLAMP.g.scale.setScalar(Math.max(0.001, s)); if (k >= 1) FLAMP.done = true; }
   // ALT: subtle head-follow — the head and neck bend toward the cursor (shader-based; the Sim meshes have no live skeleton)
   var LOOK = { on: !PH && PRESET === 'model' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), mx: 0, my: 0, has: false, yaw: 0, pit: 0, t: 0, R: new THREE.Matrix3(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), qp: new THREE.Quaternion(), v1: new THREE.Vector3(), v2: new THREE.Vector3(), v3: new THREE.Vector3(), Y: new THREE.Vector3(0, 1, 0), MAXY: window.LOOK_YAW || 0.3, MAXP: window.LOOK_PITCH || 0.13 };
   if (LOOK.on) { window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; LOOK.mx = e.clientX; LOOK.my = e.clientY; LOOK.has = true; }, { passive: true });
@@ -3560,7 +3583,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     placePreview();
     if (state !== 'exp' && devEl.style.opacity === '1') { devEl.style.opacity = '0'; devKey = null; }
     if (CARD) { var hid = state === 'case' || flyBack; icons.concat(projDiscs).forEach(function (o) { if (hid) o.visible = false; else if (o.userData.kind === 'exp') o.visible = true; }); labels.forEach(function (L) { L.b.style.visibility = hid ? 'hidden' : ''; }); }
-    simLook(); renderer.render(scene, camera);
+    floorLamp(); floorLampTick(); simLook(); renderer.render(scene, camera);
   }
   if (PRESET === 'model' && MODEL_URL) {
     gload(MODEL_URL, function (gltf) {
