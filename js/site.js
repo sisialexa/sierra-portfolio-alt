@@ -3568,7 +3568,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           sh.fragmentShader = 'varying vec2 vGridP;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec2 gw = fwidth(vGridP) * 0.9; vec2 gd = abs(fract(vGridP - 0.5) - 0.5) / max(gw, vec2(1e-4)); float gl = 1.0 - clamp(min(gd.x, gd.y), 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.46 * gl; }'); };
         mt.customProgramCacheKey = function () { return 'floorgrid'; }; mt.needsUpdate = true; })();
       // Arcade cabinet between the mirror and the daybed (sized to sit just below the mirror)
-      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -98, z: 108, r: 1.45, u: 215, sofa: 108 };
+      (function () { var mir = m.getObjectByName('Mirror'); if (!mir || !mir.parent) return; var host = mir.parent, A = window.ARCADE || { x: -96, z: 146, r: 1.45, u: 215 };
         var sofa = m.getObjectByName('Sofa_Daybed') || m.getObjectByName('Sofa Daybed'); if (sofa) sofa.visible = false;
         var SC = window.SCOOT != null ? window.SCOOT : 55; mir.position.x -= SC; mir.position.z += SC;
         // taller mirror, same width: stretch it upward and keep its feet on the floor
@@ -3581,7 +3581,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // ALT hero: no walls, window, city or door; the floor only catches shadows, so the furniture sits on the page
       (function () { var drop = /^(Wall|Baseboard|Window[ _]Mullion|Window[ _]Frame|City[ _]|Tower[ _]Base|Lit[ _]Window|Light[ _]Patch|Door[ _])/;
         var kill = []; m.traverse(function (o) { if (drop.test(o.name)) kill.push(o); }); kill.forEach(function (o) { o.visible = false; });
-        var fl = m.getObjectByName('Floor'); if (fl && fl.isMesh) { fl.material = new THREE.ShadowMaterial({ opacity: 0.13 }); fl.receiveShadow = true; fl.castShadow = false; } })();
+        var fl = m.getObjectByName('Floor'); if (fl && fl.isMesh) { fl.material = new THREE.ShadowMaterial({ opacity: 0.13 }); fl.receiveShadow = true; fl.castShadow = false; fl.scale.x *= 2.6; fl.scale.z *= 2.6; } })();
       // monitor: keep the Claude burst, hide the wordmark
       m.traverse(function (o) { if (o.isMesh && /^Monitor_Text/.test(o.name)) o.visible = false; });
       (function () { var scr = m.getObjectByName('Monitor_Screen'); if (!scr) return; var bursts = []; m.traverse(function (o) { if (o.isMesh && /^Monitor_Burst/.test(o.name)) bursts.push(o); }); if (!bursts.length) return;
