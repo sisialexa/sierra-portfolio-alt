@@ -3309,6 +3309,29 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       var oh = poseBand(poseObj[0], poseFrame, 0, 0.06), nh = poseBand(r, poseFrame, 0, 0.06); if (oh && nh) { r.position.x += oh.x - nh.x; r.position.z += oh.z - nh.z; } r.position.y += ob.min.y - nb.min.y; r.updateMatrixWorld(true); var hd = poseBand(r, sim.g, 0.86, 1); if (hd) r.userData.head = hd;
       r.visible = false; poseObj[i] = r; var l = poseLoading[i]; poseLoading[i] = null; l.forEach(function (f) { f && f(); }); }, undefined, function () { poseLoading[i] = null; }); }
   function showPose(i) { Object.keys(poseObj).forEach(function (k) { poseObj[k].visible = +k === i; }); poseShown = i; if (sim.pbw) { var h = i === 0 ? sim.pbw.userData.home : poseObj[i].userData.head; if (h) { sim.pbw.position.x = h.x; sim.pbw.position.z = h.z; } } }
+  // ALT: subtle head-follow — the head and neck bend toward the cursor (shader-based; the Sim meshes have no live skeleton)
+  var LOOK = { on: !PH && PRESET === 'model' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), mx: 0, my: 0, has: false, yaw: 0, pit: 0, t: 0, R: new THREE.Matrix3(), m4: new THREE.Matrix4(), q: new THREE.Quaternion(), qp: new THREE.Quaternion(), v1: new THREE.Vector3(), v2: new THREE.Vector3(), v3: new THREE.Vector3(), Y: new THREE.Vector3(0, 1, 0), MAXY: window.LOOK_YAW || 0.3, MAXP: window.LOOK_PITCH || 0.13 };
+  if (LOOK.on) { window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; LOOK.mx = e.clientX; LOOK.my = e.clientY; LOOK.has = true; }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { LOOK.has = false; }); window.addEventListener('blur', function () { LOOK.has = false; }); }
+  function lookPrep(k) { var obj = poseObj[k]; if (!obj) return null; if (obj.userData.lookU) return obj.userData.lookU;
+    var b = poseLocalBox(obj, sim.g), H = b.max.y - b.min.y, hd = poseBand(obj, sim.g, 0.88, 1); if (!hd || !(H > 0)) return null;
+    var U = { uLR: { value: LOOK.R }, uLP: { value: new THREE.Vector3() }, uLY: { value: new THREE.Vector2(1e9, 1e9 + 1) } };
+    obj.userData.lookU = U; obj.userData.lookL = { x: hd.x, z: hd.z, y0: b.min.y + H * 0.80, y1: b.min.y + H * 0.855, top: b.max.y };
+    obj.traverse(function (o) { if (!o.isMesh) return; [].concat(o.material).forEach(function (mt) { if (!mt || mt.userData.look) return; mt.userData.look = 1; var prev = mt.onBeforeCompile;
+      mt.onBeforeCompile = function (sh, r) { if (prev) prev.call(this, sh, r); sh.uniforms.uLR = U.uLR; sh.uniforms.uLP = U.uLP; sh.uniforms.uLY = U.uLY;
+        sh.vertexShader = 'uniform mat3 uLR;\nuniform vec3 uLP;\nuniform vec2 uLY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 lw = modelMatrix * vec4(transformed, 1.0); float lk = smoothstep(uLY.x, uLY.y, lw.y); if (lk > 0.0) { vec3 nw = mix(lw.xyz, uLP + uLR * (lw.xyz - uLP), lk); transformed = (inverse(modelMatrix) * vec4(nw, 1.0)).xyz; } }'); };
+      var pk = mt.customProgramCacheKey; mt.customProgramCacheKey = function () { return (pk ? pk.call(this) : '') + '|look'; }; mt.needsUpdate = true; }); });
+    return U; }
+  function simLook() { if (!LOOK.on || !poseObj[0] || !sim || !sim.g) return; var now = performance.now(), dt = LOOK.t ? Math.min(0.05, (now - LOOK.t) / 1000) : 0.016; LOOK.t = now;
+    var k = poseShown, obj = poseObj[k], U = lookPrep(k); if (!U) return; var L = obj.userData.lookL;
+    var pv = LOOK.v1.set(L.x, L.y0, L.z); sim.g.localToWorld(pv); var p1 = LOOK.v2.set(L.x, L.y1, L.z); sim.g.localToWorld(p1); U.uLY.value.set(pv.y, Math.max(p1.y, pv.y + 1e-4)); U.uLP.value.copy(pv);
+    var ty = 0, tq = 0, act = LOOK.has && state !== 'case' && state !== 'aboutp' && !twirl && !document.hidden && window.scrollY < window.innerHeight * 0.55;
+    if (act) { var hs = LOOK.v3.set(L.x, (L.y1 + L.top) / 2, L.z); sim.g.localToWorld(hs); hs.project(camera); var rc = renderer.domElement.getBoundingClientRect(), sx = rc.left + (hs.x + 1) / 2 * rc.width, sy = rc.top + (1 - hs.y) / 2 * rc.height;
+      var nx = Math.max(-1, Math.min(1, (LOOK.mx - sx) / (window.innerWidth * 0.42))), ny = Math.max(-1, Math.min(1, (sy - LOOK.my) / (window.innerHeight * 0.5)));
+      ty = Math.sign(nx) * Math.pow(Math.abs(nx), 0.85) * LOOK.MAXY; tq = ny * LOOK.MAXP; }
+    var e = 1 - Math.exp(-dt * (act ? 4.2 : 2.6)); LOOK.yaw += (ty - LOOK.yaw) * e; LOOK.pit += (tq - LOOK.pit) * e;
+    var cr = LOOK.v3.setFromMatrixColumn(camera.matrixWorld, 0); cr.y = 0; cr.normalize();
+    LOOK.q.setFromAxisAngle(LOOK.Y, LOOK.yaw); LOOK.qp.setFromAxisAngle(cr, -LOOK.pit); LOOK.q.multiply(LOOK.qp); LOOK.R.setFromMatrix4(LOOK.m4.makeRotationFromQuaternion(LOOK.q)); }
   function setPose(i) { if (PRESET !== 'model' || !poseObj[0]) return; if (i === poseWant) return; poseWant = i;
     loadPose(i, function () { if (poseWant !== i || poseShown === i) return; var a0 = twirl ? twirl.a0 + Math.PI * 2 : rotGoal; if (twirl && twirl.swap !== null) showPose(twirl.swap); twirl = { t0: performance.now(), d: 760, a0: a0, swap: i }; }); }
   function setTop(c) { sim.top.color.set(c); if (PRESET !== 'model') { if (spinT <= 0) spinBase = rotGoal; spinT = 1; } }
@@ -3537,7 +3560,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     placePreview();
     if (state !== 'exp' && devEl.style.opacity === '1') { devEl.style.opacity = '0'; devKey = null; }
     if (CARD) { var hid = state === 'case' || flyBack; icons.concat(projDiscs).forEach(function (o) { if (hid) o.visible = false; else if (o.userData.kind === 'exp') o.visible = true; }); labels.forEach(function (L) { L.b.style.visibility = hid ? 'hidden' : ''; }); }
-    renderer.render(scene, camera);
+    simLook(); renderer.render(scene, camera);
   }
   if (PRESET === 'model' && MODEL_URL) {
     gload(MODEL_URL, function (gltf) {
