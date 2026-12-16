@@ -3331,12 +3331,51 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03 * L, 24, 16), bulbM); bulb.position.y = 0.875 * L; g.add(bulb);
     g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.position.copy(pos); g.scale.setScalar(0.001); scene.add(g);
     FLAMP = { g: g, bulb: bulbM, shade: shadeM, L: L, t0: performance.now() }; window.__floorLamp = FLAMP; }
+  // ALT: playable arcade — the cabinet's screen runs Plumbob Catch; click the cabinet to zoom into the screen and play
+  var ARC = { init: false, plane: null, tex: null, z: null, on: false, ov: null, home: null, PW: 0.416, PH: 0.356 };
+  function arcVis(o) { for (var q = o; q; q = q.parent) if (!q.visible) return false; return true; }
+  function arcHit(e) { var a = window.__arcade; if (!a || !ARC.plane || ARC.on || ARC.z || state === 'case' || state === 'aboutp' || window.scrollY > 40) return false; var cv = renderer.domElement, r = cv.getBoundingClientRect();
+    DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera);
+    var hs = DARK.ray.intersectObjects([a, sim.g].concat(FLAMP && FLAMP !== 1 ? [FLAMP.g] : []), true).filter(function (h) { return arcVis(h.object); }); if (!hs.length) return false; var o = hs[0].object; while (o && o !== a) o = o.parent; return o === a; }
+  function arcInit() { if (ARC.init || !window.__arcade || !window.smArcade) return; var a = window.__arcade, scr = a.getObjectByName('Screen'); if (!scr) return; ARC.init = true;
+    var jb = a.getObjectByName('Joystick_Ball') || a.getObjectByName('Joystick Ball'), front = 1; a.updateMatrixWorld(true); if (jb) { var p = jb.getWorldPosition(new THREE.Vector3()); scr.worldToLocal(p); front = p.z >= 0 ? 1 : -1; }
+    var tex = ARC.tex = new THREE.CanvasTexture(window.smArcade.canvas); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    var pl = ARC.plane = new THREE.Mesh(new THREE.PlaneGeometry(ARC.PW, ARC.PH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); pl.position.z = front * 0.0106; if (front < 0) pl.rotation.y = Math.PI; scr.add(pl);
+    // overlay shown once the camera has arrived at the screen
+    var st = document.createElement('style'); st.textContent = '.sm-arcov{position:fixed;inset:0;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s ease;background:radial-gradient(ellipse 62% 72% at 50% 47%,rgba(12,14,20,0) 38%,rgba(12,14,20,.78) 78%,rgba(12,14,20,.94));font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}'
+      + '.sm-arcov.on{opacity:1;pointer-events:auto}.sm-arcov canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;cursor:none;touch-action:none;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 60px rgba(76,201,46,.22)}'
+      + '.sm-arcov .bar{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:12px}.sm-arcov button{border:0;cursor:pointer;height:36px;padding:0 15px;border-radius:999px;background:rgba(20,20,26,.82);color:#F4F1EA;font:700 14px/1 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.1px;box-shadow:0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}'
+      + '.sm-arcov button:hover{background:rgba(36,36,44,.92)}.sm-arcov .hint{color:#F4F1EA;font-size:13.5px;font-weight:600;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6);opacity:.9}'
+      + 'html.sm-arc-on .sm-name,html.sm-arc-on .sm-bulb,html.sm-arc-on .sm-rot,html.sm-arc-on #go-work,html.sm-arc-on .sm-lamptip{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}html.sm-arc-on,html.sm-arc-on body{overflow:hidden!important}';
+    document.head.appendChild(st);
+    var ov = ARC.ov = document.createElement('div'); ov.className = 'sm-arcov'; var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    ov.innerHTML = '<div class="bar"><button type="button" data-m></button><span class="hint">' + (touch ? 'Drag or tap to move · tap to start' : '← → or A / D to move &nbsp;·&nbsp; Space to start &nbsp;·&nbsp; Esc to exit') + '</span><button type="button" data-x>✕ Exit</button></div>';
+    ov.insertBefore(window.smArcade.canvas, ov.firstChild); document.body.appendChild(ov); window.smArcade.bindCanvas(window.smArcade.canvas);
+    var mb = ov.querySelector('[data-m]'); function ml() { mb.textContent = window.smArcade.muted() ? '♪ Sound off' : '♪ Sound on'; } ml(); mb.addEventListener('click', function () { window.smArcade.setMuted(!window.smArcade.muted()); ml(); });
+    ov.querySelector('[data-x]').addEventListener('click', arcClose); ov.addEventListener('pointerdown', function (e) { if (e.target === ov) arcClose(); }); window.smArcade.onExit = arcClose;
+    var cv = renderer.domElement;
+    cv.addEventListener('pointermove', function (e) { if (DARK.hov) return; var h = arcHit(e), tip = DARK.tip; if (h) { cv.style.cursor = 'pointer'; tip.textContent = 'Play Plumbob Catch'; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.add('on'); ARC.hov = true; } else if (ARC.hov) { ARC.hov = false; tip.classList.remove('on'); } });
+    cv.addEventListener('click', function (e) { if (arcHit(e)) { DARK.tip.classList.remove('on'); arcOpen(); } }); }
+  function arcTarget() { var pl = ARC.plane, c = pl.getWorldPosition(new THREE.Vector3()), n = new THREE.Vector3(0, 0, 1).applyQuaternion(pl.getWorldQuaternion(new THREE.Quaternion())), ws = pl.getWorldScale(new THREE.Vector3()).x;
+    var r = renderer.domElement.getBoundingClientRect(), asp = r.width / Math.max(1, r.height), th = Math.tan(camera.fov * Math.PI / 360), d = Math.max(ARC.PH * ws / 0.68, ARC.PW * ws / (0.8 * asp)) / (2 * th); return { p: c.clone().addScaledVector(n, d), l: c }; }
+  function arcEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function arcOpen() { if (ARC.on || ARC.z) return; window.__arcBusy = true; document.documentElement.classList.add('sm-arc-on'); ARC.z = { t0: performance.now(), d: 950, dir: 1, p0: camera.position.clone(), l0: ARC.home ? ARC.home.l.clone() : LOOKH.clone() }; }
+  function arcClose() { if (!ARC.on) return; ARC.on = false; window.smArcade.close(); ARC.ov.classList.remove('on'); var cur = arcTarget(); ARC.z = { t0: performance.now() + 120, d: 850, dir: -1, p0: cur.p, l0: cur.l }; }
+  function arcTick() { arcInit(); if (!ARC.plane) return; var A = window.smArcade, vis = window.scrollY < window.innerHeight * 1.1 || ARC.on; if (vis) { A.tick(); ARC.tex.needsUpdate = true; }
+    // remember the pose the scene wants (before any zoom override)
+    var dir = camera.getWorldDirection(new THREE.Vector3()); ARC.home = { p: camera.position.clone(), l: camera.position.clone().addScaledVector(dir, camera.position.distanceTo(LOOKH)) };
+    if (ARC.z) { var z = ARC.z, k = Math.min(1, Math.max(0, (performance.now() - z.t0) / z.d)), e = arcEase(k), tg = z.dir > 0 ? arcTarget() : ARC.home, p = z.p0.clone().lerp(tg.p, e), l = z.l0.clone().lerp(tg.l, e); camera.position.copy(p); camera.lookAt(l);
+      if (k >= 1) { ARC.z = null; if (z.dir > 0) { ARC.on = true; A.open(); ARC.ov.classList.add('on'); try { A.canvas.focus(); } catch (er) {} } else { window.__arcBusy = false; document.documentElement.classList.remove('sm-arc-on'); } } }
+    else if (ARC.on) { var t = arcTarget(); camera.position.copy(t.p); camera.lookAt(t.l); }
+    if (ARC.on || (ARC.z && ARC.z.dir > 0)) { camera.updateMatrixWorld(true); var pl = ARC.plane, rc = renderer.domElement.getBoundingClientRect(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, v = new THREE.Vector3();
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (s) { v.set(s[0] * ARC.PW / 2, s[1] * ARC.PH / 2, 0); pl.localToWorld(v); v.project(camera); var x = rc.left + (v.x + 1) / 2 * rc.width, y = rc.top + (1 - v.y) / 2 * rc.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      var cs = A.canvas.style; cs.left = x0 + 'px'; cs.top = y0 + 'px'; cs.width = (x1 - x0) + 'px'; cs.height = (y1 - y0) + 'px'; var bar = ARC.ov.firstChild.nextSibling ? ARC.ov.querySelector('.bar') : null; if (bar) { bar.style.left = x0 + 'px'; bar.style.width = (x1 - x0) + 'px'; bar.style.top = (y1 + 16) + 'px'; } } }
   function floorLampTick() { if (!FLAMP || FLAMP === 1 || FLAMP.done) return; var k = Math.min(1, (performance.now() - FLAMP.t0) / 520), s = k * (1 + 0.28 * Math.sin(k * Math.PI)); FLAMP.g.scale.setScalar(Math.max(0.001, s)); if (k >= 1) FLAMP.done = true; }
   // ALT: 3D side of dark mode — dims the room, switches the floor lamp on, click/tap the lamp to toggle
   var DARK = { k: window.__smDarkT || 0, exp0: null, pl: null, ray: new THREE.Raycaster(), v2: new THREE.Vector2(), hov: false, tip: null, init: false, scr: [] };
   function darkInit() { if (DARK.init) return; DARK.init = true; try { nameTab.classList.add('sm-name'); bulb.classList.add('sm-bulb'); rot.classList.add('sm-rot'); casePanel.classList.add('sm-inv'); } catch (e) {}
     var cv = renderer.domElement, tip = DARK.tip = document.createElement('div'); tip.className = 'sm-lamptip'; document.body.appendChild(tip);
-    function hit(e) { if (!FLAMP || FLAMP === 1 || state === 'case' || state === 'aboutp') return false; var r = cv.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera); var hs = DARK.ray.intersectObjects([FLAMP.hit || FLAMP.g, FLAMP.g, sim.g], true).filter(function (h) { if (h.object === FLAMP.hit) return true; for (var q = h.object; q; q = q.parent) if (!q.visible) return false; return true; }); if (!hs.length) return false; var o = hs[0].object; while (o && o !== FLAMP.g && o !== sim.g) o = o.parent; return o === FLAMP.g; }
+    function hit(e) { if (!FLAMP || FLAMP === 1 || state === 'case' || state === 'aboutp' || window.__arcBusy) return false; var r = cv.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera); var hs = DARK.ray.intersectObjects([FLAMP.hit || FLAMP.g, FLAMP.g, sim.g], true).filter(function (h) { if (h.object === FLAMP.hit) return true; for (var q = h.object; q; q = q.parent) if (!q.visible) return false; return true; }); if (!hs.length) return false; var o = hs[0].object; while (o && o !== FLAMP.g && o !== sim.g) o = o.parent; return o === FLAMP.g; }
     cv.addEventListener('pointermove', function (e) { var h = hit(e); DARK.hov = h; if (h) { cv.style.cursor = 'pointer'; tip.textContent = document.documentElement.classList.contains('sm-dark') ? 'Lights on' : 'Lights off'; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); });
     cv.addEventListener('pointerleave', function () { DARK.hov = false; tip.classList.remove('on'); });
     cv.addEventListener('click', function (e) { if (hit(e) && window.smToggleDark) { window.smToggleDark(); tip.textContent = document.documentElement.classList.contains('sm-dark') ? 'Lights on' : 'Lights off'; } }); }
@@ -3600,7 +3639,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     placePreview();
     if (state !== 'exp' && devEl.style.opacity === '1') { devEl.style.opacity = '0'; devKey = null; }
     if (CARD) { var hid = state === 'case' || flyBack; icons.concat(projDiscs).forEach(function (o) { if (hid) o.visible = false; else if (o.userData.kind === 'exp') o.visible = true; }); labels.forEach(function (L) { L.b.style.visibility = hid ? 'hidden' : ''; }); }
-    floorLamp(); floorLampTick(); darkTick(); simLook(); renderer.render(scene, camera);
+    floorLamp(); floorLampTick(); darkTick(); simLook(); arcTick(); renderer.render(scene, camera);
   }
   if (PRESET === 'model' && MODEL_URL) {
     gload(MODEL_URL, function (gltf) {
@@ -3636,7 +3675,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
         var SC = window.SCOOT != null ? window.SCOOT : 0; mir.position.x -= SC; mir.position.z += SC;
         // taller mirror, same width: stretch it upward and keep its feet on the floor
         (function () { var k = window.MIRROR_H || 1.15, b0 = new THREE.Box3().setFromObject(mir).min.y; mir.scale.y *= k; mir.updateMatrixWorld(true); var b1 = new THREE.Box3().setFromObject(mir).min.y, ws = mir.parent.getWorldScale(new THREE.Vector3()).y || 1; mir.position.y += (b0 - b1) / ws; })();
-        gload('/assets/arcade_cabinet.glb', function (g) { var a = g.scene; a.name = 'Arcade Cabinet';
+        gload('/assets/arcade_cabinet.glb', function (g) { var a = g.scene; a.name = 'Arcade Cabinet'; window.__arcade = a;
           a.traverse(function (o) { if (o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; var mt = o.material; if (mt && mt.map) mt.map.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (mt && mt.color && mt.color.r > 0.6 && mt.color.g > 0.6 && mt.color.b > 0.6) { mt.color.multiplyScalar(window.ARC_WHITE || 0.6); if (mt.envMapIntensity != null) mt.envMapIntensity *= 0.7; if (mt.clearcoat != null) mt.clearcoat *= 0.35; mt.roughness = Math.max(mt.roughness || 0, 0.55); } } });
           var hold = new THREE.Group(); hold.add(a); a.scale.setScalar(A.u); hold.position.set(A.x - SC, 0, A.z + SC); hold.rotation.y = A.r; hold.scale.setScalar(0.001); host.add(hold);
           var t0 = performance.now() + 1400; (function grow() { var k = Math.min(1, Math.max(0, (performance.now() - t0) / 520)), e = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 4.2) : 1; hold.scale.setScalar(Math.max(0.001, e)); if (k < 1) requestAnimationFrame(grow); })();
