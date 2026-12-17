@@ -3423,6 +3423,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function pgb(n) { return room.getObjectByName(n) || room.getObjectByName(n.replace(/ /g, '_')); }
   function propsInit() { if (PROPS.init || PRESET !== 'model' || BUILD || !room || !FLAMP || !pgb('Shelf Camera')) return; PROPS.init = true; room.updateMatrixWorld(true);
     [['Game Controller', 'ctrl'], ['Shelf Camera', 'cam']].forEach(function (d) { var o = pgb(d[0]); if (!o) return; var ws = o.parent.getWorldScale(new THREE.Vector3()).y || 1; PROPS.items.push({ o: o, k: d[1], y0: o.position.y, dy: 0.07 / ws, t: 0, kick: 0 }); });
+    var TINT = window.PROP_TINT || { Pad_Body: 0x8B78F2, Pad_Dpad_Base: 0x7A66E6, Cam_Body: 0xFF7A2F, Cam_Lens_Barrel: 0xFF7A2F, Cam_Flash: 0xFF9550, Cam_Grip: 0xE8611C };
+    ['Game Controller', 'Shelf Camera'].forEach(function (n) { var g0 = pgb(n); if (g0) g0.traverse(function (m) { var c = m.isMesh && TINT[m.name.replace(/ /g, '_')]; if (c != null && m.material && !Array.isArray(m.material)) { m.material = m.material.clone(); m.material.color.setHex(c); } }); });
     var bs = []; room.traverse(function (o) { if (/^Monitor[ _]Burst/.test(o.name)) bs.push(o); });
     if (bs.length) { var par = bs[0].parent, box = new THREE.Box3(); bs.forEach(function (b) { box.expandByObject(b); }); var cW = box.getCenter(new THREE.Vector3()), nW = new THREE.Vector3(0, 0, 1), scr = pgb('Monitor Screen');
       if (scr && scr.geometry) { scr.geometry.computeBoundingBox(); var sz = scr.geometry.boundingBox.getSize(new THREE.Vector3()), ax = (sz.x <= sz.y && sz.x <= sz.z) ? 0 : (sz.y <= sz.z ? 1 : 2), loc = new THREE.Vector3(); loc.setComponent(ax, 1); nW = loc.transformDirection(scr.matrixWorld).normalize(); }
