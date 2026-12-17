@@ -48,7 +48,7 @@ function buildIntroHTML() {
     return '<button type="button" class="st-hex" aria-label="Trait: ' + t[1] + '" style="left:' + pos[k][0] + 'px;top:' + pos[k][1] + 'px"><span class="o"></span><span class="i">' + TRAIT_SVG[t[0]] + '</span>'
       + '<span class="st-tip" style="top:' + (pos[k][1] ? 74 : 72) + 'px"><b>' + t[1] + '</b></span></button>';
   }).join('');
-  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span></span></button><p class="st-tag">I bring imagination to life through intentional design.</p><div class="st-cluster">' + hexes + '</div></div>';
+  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
 }
 
 var PAGEZ = 1;
@@ -3390,6 +3390,30 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var key = mode + sc.toFixed(2); if (key === FIT.mode) return; FIT.mode = key; var P = mode === 'zig' ? ZIG : ROW;
     for (var k = 0; k < 3; k++) { hx[k].style.transition = 'left .3s ease, top .3s ease'; hx[k].style.left = P[k][0] + 'px'; hx[k].style.top = P[k][1] + 'px'; }
     cl.style.height = (mode === 'zig' ? 108 : 70) + 'px'; cl.style.width = (mode === 'zig' ? 208 : 246) + 'px'; cl.style.transformOrigin = '0 0'; cl.style.transition = 'transform .3s ease'; cl.style.transform = sc < 1 ? 'scale(' + sc.toFixed(3) + ')' : ''; }
+
+  // ALT: Sims-style thought bubble with the tagline, floating beside the Sim's head
+  var BUB = { el: null, on: false, until: 0, hov: false, leaveT: 0, intro: 0, v: new THREE.Vector3() };
+  function bubInit() { if (BUB.el) return; var st = document.createElement('style');
+    st.textContent = '.sm-bub{position:fixed;z-index:6;pointer-events:none;opacity:0;transform:scale(.6);transform-origin:0% 100%;transition:opacity .28s ease,transform .42s cubic-bezier(.34,1.56,.64,1)}'
+      + '.sm-bub.on{opacity:1;transform:scale(1)}.sm-bub .b{position:relative;max-width:236px;padding:12px 16px 13px;border-radius:22px;background:#fff;color:#24324A;font:600 14px/1.32 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.15px;box-shadow:0 8px 24px rgba(36,50,74,.14),0 0 0 1px rgba(36,50,74,.05)}'
+      + '.sm-bub .d{position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(36,50,74,.12),0 0 0 1px rgba(36,50,74,.05)}.sm-bub .d1{width:15px;height:15px;left:6px;bottom:-15px}.sm-bub .d2{width:9px;height:9px;left:-6px;bottom:-29px}'
+      + 'html.sm-dark .sm-bub .b,html.sm-dark .sm-bub .d{background:#26262B;color:#F2F2F5;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.07)}'
+      + '@media (max-width:600px){.sm-bub .b{max-width:178px;font-size:12.5px;padding:10px 13px 11px;border-radius:18px}}';
+    document.head.appendChild(st); var el = BUB.el = document.createElement('div'); el.className = 'sm-bub'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="b">I bring imagination to life through intentional design.<span class="d d1"></span><span class="d d2"></span></div>'; document.body.appendChild(el);
+    var cv = renderer.domElement; cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var r = cv.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera);
+      var h = DARK.ray.intersectObject(sim.g, true).some(function (x) { for (var q = x.object; q; q = q.parent) if (!q.visible) return false; return true; }); if (h) { BUB.hov = true; } else if (BUB.hov) { BUB.hov = false; BUB.leaveT = performance.now() + 1200; } });
+    cv.addEventListener('pointerleave', function () { if (BUB.hov) { BUB.hov = false; BUB.leaveT = performance.now() + 1200; } }); }
+  function bubTick() { if (PRESET !== 'model' || !sim || !sim.g || !poseObj[0]) return; bubInit(); var now = performance.now();
+    if (!BUB.intro && !BUILD) BUB.intro = now + 900; if (BUB.intro && now > BUB.intro && !BUB.introDone) { BUB.introDone = true; BUB.until = now + 5500; }
+    var ok = state === 'home' && !window.__arcBusy && window.scrollY < window.innerHeight * 0.35 && !document.hidden && !twirl;
+    var want = ok && (now < BUB.until || BUB.hov || now < BUB.leaveT);
+    var U = lookPrep(poseShown), L = U && poseObj[poseShown].userData.lookL;
+    if (L) { var v = BUB.v.set(L.x, L.top, L.z); sim.g.localToWorld(v); v.project(camera); var rc = renderer.domElement.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1;
+      var sx = rc.left + (v.x + 1) / 2 * rc.width, sy = rc.top + (1 - v.y) / 2 * rc.height, bw = BUB.el.offsetWidth * z, bh = BUB.el.offsetHeight * z;
+      var x = sx + (PH ? 18 : 34) * z, y = sy - bh - (PH ? 2 : 6) * z; x = Math.min(x, window.innerWidth - bw - 12); y = Math.max(y, (PH ? 150 : 70) * z);
+      BUB.el.style.left = (x / z) + 'px'; BUB.el.style.top = (y / z) + 'px'; } else want = false;
+    if (want !== BUB.on) { BUB.on = want; BUB.el.classList.toggle('on', want); } }
   function floorLampTick() { if (!FLAMP || FLAMP === 1 || FLAMP.done) return; var k = Math.min(1, (performance.now() - FLAMP.t0) / 520), s = k * (1 + 0.28 * Math.sin(k * Math.PI)); FLAMP.g.scale.setScalar(Math.max(0.001, s)); if (k >= 1) FLAMP.done = true; }
   // ALT: 3D side of dark mode — dims the room, switches the floor lamp on, click/tap the lamp to toggle
   var DARK = { k: window.__smDarkT || 0, exp0: null, pl: null, ray: new THREE.Raycaster(), v2: new THREE.Vector2(), hov: false, tip: null, init: false, scr: [] };
@@ -3659,7 +3683,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     placePreview();
     if (state !== 'exp' && devEl.style.opacity === '1') { devEl.style.opacity = '0'; devKey = null; }
     if (CARD) { var hid = state === 'case' || flyBack; icons.concat(projDiscs).forEach(function (o) { if (hid) o.visible = false; else if (o.userData.kind === 'exp') o.visible = true; }); labels.forEach(function (L) { L.b.style.visibility = hid ? 'hidden' : ''; }); }
-    floorLamp(); floorLampTick(); darkTick(); simLook(); arcTick(); fitTick(); renderer.render(scene, camera);
+    floorLamp(); floorLampTick(); darkTick(); simLook(); arcTick(); fitTick(); bubTick(); renderer.render(scene, camera);
   }
   if (PRESET === 'model' && MODEL_URL) {
     gload(MODEL_URL, function (gltf) {
