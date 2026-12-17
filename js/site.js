@@ -3419,7 +3419,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   // ALT: interactive props — the controller and camera lift on hover, the camera takes a photo of the Sim,
   // the Claude logo on the monitor spins on hover, and a lava lamp replaces the shelf lamp
   var PROPS = { init: false, items: [], hov: null, burst: null, pend: null, ex: 0, ey: 0, lava: null, pb: null, order: [], oi: 0, t: 0 };
-  var PHOTOS = [['hawaii', '📍 Hawaii 🌺'], ['turks', '📍 Turks and Caicos 🐚'], ['puerto-rico', '📍 Puerto Rico 🍧'], ['bahamas', '📍 The Bahamas 🐷'], ['dominican', '📍 Dominican Republic 🥥'], ['usvi', '📍 US Virgin Islands 💙'], ['tahoe', '📍 Lake Tahoe, California ❄️']];
+  var PHOTOS = [['hawaii', '📍 Hawaii 🌺'], ['turks', '📍 Turks and Caicos 🐚'], ['puerto-rico', '📍 Puerto Rico 🍧'], ['bahamas', '📍 The Bahamas 🐷'], ['dominican', '📍 Dominican Republic 🥥'], ['usvi', '📍 US Virgin Islands 💙'], ['tahoe', '📍 Lake Tahoe, California ❄️'], ['mexico', '📍 Mexico 🌮']];
   function pgb(n) { return room.getObjectByName(n) || room.getObjectByName(n.replace(/ /g, '_')); }
   function propsInit() { if (PROPS.init || PRESET !== 'model' || BUILD || !room || !FLAMP || !pgb('Shelf Camera')) return; PROPS.init = true; room.updateMatrixWorld(true);
     [['Game Controller', 'ctrl'], ['Shelf Camera', 'cam']].forEach(function (d) { var o = pgb(d[0]); if (!o) return; var ws = o.parent.getWorldScale(new THREE.Vector3()).y || 1; PROPS.items.push({ o: o, k: d[1], y0: o.position.y, dy: 0.07 / ws, t: 0, kick: 0 }); });
