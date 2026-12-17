@@ -24,11 +24,11 @@ function buildIntroHTML() {
   var T = [['outgoing', 'Outgoing', 'Energized by people: workshops, crits and big team collabs.'], ['creative', 'Creative', 'Always sketching the next idea, from brand to 3D.'], ['ambitious', 'Ambitious', 'Big goals, shipped one milestone at a time.']];
   var css = '<style>'
     + '.st-intro{display:flex;flex-direction:column;align-items:flex-start;font-family:Satoshi,-apple-system,BlinkMacSystemFont,\'SF Pro Display\',\'SF Pro Text\',\'Helvetica Neue\',Helvetica,Arial,sans-serif;filter:drop-shadow(0 6px 14px rgba(30,50,80,0.18))}'
-    + '.st-tab{position:relative;display:flex;align-items:center;height:58px;padding:0 24px 0 62px;margin-left:4px;border:none;border-radius:12px 24px 24px 12px;background:linear-gradient(#FFFFFF,#EEF3F8);box-shadow:inset 0 -2px 0 rgba(120,150,180,0.25);cursor:pointer;color:#24324A}'
+    + '.st-tab{position:relative;display:flex;align-items:center;height:72px;padding:0 24px 0 62px;margin-left:4px;border:none;border-radius:12px 24px 24px 12px;background:linear-gradient(#FFFFFF,#EEF3F8);box-shadow:inset 0 -2px 0 rgba(120,150,180,0.25);cursor:pointer;color:#24324A}'
     + '.st-tab:hover{background:linear-gradient(#FFFFFF,#E3EDF7)}'
     + '.st-badge{position:absolute;left:-6px;top:50%;width:60px;height:60px;margin-top:-30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF,#DCE6F0 60%,#AFC0D2);box-shadow:0 0 0 3px #FFFFFF,0 3px 8px rgba(30,50,80,0.25);display:flex;align-items:center;justify-content:center}'
     + '.st-badge svg{width:36px;height:36px}'
-    + '.st-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.st-role{font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:-0.1px;line-height:1;white-space:nowrap;color:#5B6E8C}'
+    + '.st-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.st-role{font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:-0.1px;line-height:1;white-space:nowrap;color:#5B6E8C}.st-tag{font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:500;font-size:11.5px;letter-spacing:-0.05px;line-height:1;white-space:nowrap;color:#8394B0;margin-top:5px}'
     + '.st-name{font-family:Satoshi,-apple-system,BlinkMacSystemFont,\'SF Pro Display\',\'SF Pro Text\',\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:21px;letter-spacing:-0.2px;line-height:1;white-space:nowrap;color:#253A5E}'
     + '.st-cluster{position:relative;width:208px;height:108px;margin:10px 0 0 30px}'
     + '.st-hex{position:absolute;width:78px;height:68px;padding:0;border:none;background:none;cursor:default}'
@@ -48,7 +48,7 @@ function buildIntroHTML() {
     return '<button type="button" class="st-hex" aria-label="Trait: ' + t[1] + '" style="left:' + pos[k][0] + 'px;top:' + pos[k][1] + 'px"><span class="o"></span><span class="i">' + TRAIT_SVG[t[0]] + '</span>'
       + '<span class="st-tip" style="top:' + (pos[k][1] ? 74 : 72) + 'px"><b>' + t[1] + '</b></span></button>';
   }).join('');
-  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">I bring imagination to life through intentional design.</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
+  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span><span class="st-tag">I bring imagination to life through intentional design.</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
 }
 
 var PAGEZ = 1;
@@ -4052,7 +4052,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     + 'html.sm-dark #sm-hdbg{background:rgba(18,18,21,.86)!important}'
     + 'html.sm-dark .st-intro{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}'
     + 'html.sm-dark .st-tab{background:linear-gradient(#2A2D35,#20232A);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06);color:' + T1 + '}html.sm-dark .st-tab:hover{background:linear-gradient(#30343D,#252830)}'
-    + 'html.sm-dark .st-name{color:#EEF2FA}html.sm-dark .st-role{color:#9FB0CC}'
+    + 'html.sm-dark .st-name{color:#EEF2FA}html.sm-dark .st-role{color:#9FB0CC}html.sm-dark .st-tag{color:#7F8DA6}'
     + 'html.sm-dark .st-badge{background:radial-gradient(circle at 35% 30%,#3A404C,#272B33 60%,#1C1F25);box-shadow:0 0 0 3px #2A2D35,0 3px 8px rgba(0,0,0,.5)}'
     + 'html.sm-dark .st-hex .o{background:#2A2D35}html.sm-dark .st-hex .i{background:radial-gradient(circle at 50% 30%,#3B4656,#2A3340 60%,#1F2630)}'
     + 'html.sm-dark .sm-bulb button,html.sm-dark .sm-rot button{' + SOFT + '}'
