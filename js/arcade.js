@@ -29,7 +29,8 @@
     bug: spr(['..k...k..', '...kkk...', '.rrrkrrr.', 'krwrkrwrk', '.rrrkrrr.', 'krrrkrrrk', '..rrkrr..'], { k: C.k, r: C.r1, w: C.w }),
     note: spr(['wwwwww..', 'wwwwwgg.', 'wrrrrwgg', 'wwwwwwww', 'wrrrwrrw', 'wwwwwwww', 'wrrrrrww', 'wwwwwwww', 'wwwwwwww'], { w: C.w, r: C.r1, g: C.gr }),
     coffee: spr(['.s..s...', '..s..s..', '........', 'wwwwww..', 'wbbbbwww', 'oooooo.w', 'wwwwwwww', '.wwwwww.', '..wwww..'], { s: C.st, w: C.w, b: C.br, o: C.o }),
-    mini: spr(['.a.', 'abb', '.c.'], { a: C.g1, b: C.g2, c: C.g3 })
+    mini: spr(['.a.', 'abb', '.c.'], { a: C.g1, b: C.g2, c: C.g3 }),
+    time: spr(['yyyyyyy', '.wsssw.', '..wsw..', '...s...', '..w.w..', '.w.s.w.', '.wsssw.', 'yyyyyyy'], { y: '#C47A2C', w: '#9AD7FF', s: C.y2 })
   };
   var SIER = ['...hhhhhh...', '..hhhHhhhh..', '.hhhhhhhhhh.', '.hhssssssshh', 'hhsessssesh.', 'hhsssmmssshh', '.hhssssssshh', 'hh.wwwwww.hh', 'h.swwwwwws.h', '..swwWWwws..', '..s.wwww.s..', '....pppp....', '....pppp....'];
   var SPAL = { h: C.h, H: C.h2, s: C.s, S: C.s2, e: C.e, m: C.m, w: C.w, W: C.w2, p: C.p, f: C.f };
@@ -40,7 +41,7 @@
   var AC = null, muted = false; try { muted = localStorage.getItem('sm-arcade-mute') === '1'; } catch (e) {}
   function beep(f, d, type, v, f2) { if (muted || !AC) return; try { var o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime; o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); a.gain.setValueAtTime((v || 0.05), t); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
   var SFX = { catch: function (n) { beep(660 + Math.min(n, 12) * 40, 0.08, 'square', 0.04); }, gold: function () { beep(880, 0.07); setTimeout(function () { beep(1320, 0.12); }, 70); }, bug: function () { beep(180, 0.25, 'sawtooth', 0.05, 70); },
-    slow: function () { beep(400, 0.35, 'triangle', 0.06, 120); }, fast: function () { beep(300, 0.25, 'triangle', 0.06, 900); }, miss: function () { beep(140, 0.1, 'square', 0.03); }, tick: function () { beep(520, 0.06, 'square', 0.035); }, go: function () { beep(1040, 0.2, 'square', 0.045); }, end: function () { [784, 659, 523, 392].forEach(function (f, i) { setTimeout(function () { beep(f, 0.14, 'square', 0.045); }, i * 120); }); } };
+    slow: function () { beep(400, 0.35, 'triangle', 0.06, 120); }, fast: function () { beep(300, 0.25, 'triangle', 0.06, 900); }, miss: function () { beep(140, 0.1, 'square', 0.03); }, tick: function () { beep(520, 0.06, 'square', 0.035); }, time: function () { [660, 880, 1100].forEach(function (f, i) { setTimeout(function () { beep(f, 0.08, 'triangle', 0.05); }, i * 60); }); }, go: function () { beep(1040, 0.2, 'square', 0.045); }, end: function () { [784, 659, 523, 392].forEach(function (f, i) { setTimeout(function () { beep(f, 0.14, 'square', 0.045); }, i * 120); }); } };
 
   // ---------- game state ----------
   var ROUND = 30, best = 0; try { best = +localStorage.getItem('sm-arcade-best') || 0; } catch (e) {}
@@ -48,7 +49,7 @@
   for (var i = 0; i < 28; i++) S.stars.push([Math.random() * W, Math.random() * (GROUND - 20) + 14, Math.random()]);
   function reset() { S.items = []; S.pops = []; S.score = 0; S.streak = 0; S.bestStreak = 0; S.left = ROUND; S.slowT = 0; S.fastT = 0; S.spawnT = 0.4; S.px = W / 2; S.newBest = false; S.target = null; }
   function start() { reset(); S.mode = 'count'; S.cd = 3.2; S.lastCd = 4; }
-  function pick(play) { var r = Math.random(); if (!play) return r < 0.8 ? 'green' : r < 0.9 ? 'gold' : 'bug'; return r < 0.6 ? 'green' : r < 0.66 ? 'gold' : r < 0.84 ? 'bug' : r < 0.92 ? 'note' : 'coffee'; }
+  function pick(play) { var r = Math.random(); if (!play) return r < 0.8 ? 'green' : r < 0.9 ? 'gold' : 'bug'; return r < 0.58 ? 'green' : r < 0.64 ? 'gold' : r < 0.8 ? 'bug' : r < 0.87 ? 'note' : r < 0.94 ? 'coffee' : 'time'; }
   function spawn(play) { var k = pick(play), sp = SP[k], prog = play ? 1 - S.left / ROUND : 0.2; S.items.push({ k: k, x: 6 + Math.random() * (W - 12 - sp.width), y: 12 - sp.height, vy: (26 + prog * 35 + Math.random() * 13) * (k === 'gold' ? 1.25 : 1), w: sp.width, h: sp.height, wob: Math.random() * 6 }); }
   function pop(s, x, y, col) { S.pops.push({ s: s, x: x, y: y, col: col, t: 0 }); }
   function mult() { return S.streak >= 10 ? 3 : S.streak >= 5 ? 2 : 1; }
@@ -80,7 +81,8 @@
     else if (it.k === 'gold') { S.streak++; S.score += 5; S.catchT = 0.25; S.flash = 0.15; pop('+5!', x, y, C.y2); SFX.gold(); }
     else if (it.k === 'bug') { S.score = Math.max(0, S.score - 1); S.streak = 0; S.shake = 0.3; pop('BUG! -1', x, y, C.r1); SFX.bug(); }
     else if (it.k === 'note') { S.slowT = 2; S.fastT = 0; pop('REVISIONS...', S.px, GROUND - 30, C.w); SFX.slow(); }
-    else if (it.k === 'coffee') { S.fastT = 3; S.slowT = 0; pop('CAFFEINATED!', S.px, GROUND - 30, C.o); SFX.fast(); } }
+    else if (it.k === 'coffee') { S.fastT = 3; S.slowT = 0; pop('CAFFEINATED!', S.px, GROUND - 30, C.o); SFX.fast(); }
+    else if (it.k === 'time') { S.left = Math.min(S.left + 5, ROUND + 15); S.flash = 0.1; pop('+5 SEC!', x, y, '#9AD7FF'); SFX.time(); } }
 
   function rank(s) { return s >= 30 ? 'PLUMBOB LEGEND' : s >= 20 ? 'PRO DESIGNER' : s >= 10 ? 'RISING STAR' : 'NEWBIE SIM'; }
 
@@ -108,10 +110,10 @@
       txtS('PLUMBOB', W / 2, 19, C.g1, 3, 'c'); txtS('CATCH', W / 2, 38, C.w, 3, 'c');
       if (((S.t * 2) | 0) % 2 === 0) txtS(S.open ? 'PRESS SPACE OR TAP' : 'CLICK TO PLAY', W / 2, 63, C.o, 1, 'c');
       txt(best ? 'BEST ' + best : 'BY SIERRA MCRAY', W / 2, 5, C.dim, 1, 'c');
-    } else if (S.mode === 'count') { var n = Math.ceil(S.cd - 0.2); txtS(n > 0 ? String(n) : 'GO!', W / 2, 34, n > 0 ? C.w : C.g1, 4, 'c'); txtS('CATCH THE PLUMBOBS!', W / 2, 62, C.g1, 1, 'c'); txt('AVOID BUGS', W / 2, 71, C.r1, 1, 'c'); }
+    } else if (S.mode === 'count') { var n = Math.ceil(S.cd - 0.2); txtS(n > 0 ? String(n) : 'GO!', W / 2, 34, n > 0 ? C.w : C.g1, 4, 'c'); txtS('CATCH THE PLUMBOBS!', W / 2, 62, C.g1, 1, 'c'); txt('AVOID BUGS', W / 2, 71, C.r1, 1, 'c'); txt('HOURGLASS +5 SEC', W / 2, 80, '#9AD7FF', 1, 'c'); }
     if (S.mode === 'play' || S.mode === 'count') {
       txtS('SCORE ' + S.score, 5, 5, C.w, 1); var secs = Math.ceil(S.left); txtS(String(secs), W - 5, 5, secs <= 5 && ((S.t * 4) | 0) % 2 ? C.r1 : C.w, 1, 'r');
-      g.fillStyle = C.grid; g.fillRect(5, 12, W - 10, 2); g.fillStyle = S.left <= 5 ? C.r1 : C.g2; g.fillRect(5, 12, Math.round((W - 10) * S.left / ROUND), 2);
+      g.fillStyle = C.grid; g.fillRect(5, 12, W - 10, 2); g.fillStyle = S.left <= 5 ? C.r1 : C.g2; g.fillRect(5, 12, Math.round((W - 10) * Math.min(1, S.left / ROUND)), 2);
       if (mult() > 1) txtS('X' + mult(), W / 2, 5, C.o, 1, 'c');
       if (S.slowT > 0) txt('SLOW', 5, 18, C.dim, 1); if (S.fastT > 0) txt('FAST', 5, 18, C.o, 1);
     }
