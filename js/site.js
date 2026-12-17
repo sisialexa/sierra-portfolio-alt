@@ -3419,7 +3419,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   // ALT: interactive props — the controller and camera lift on hover, the camera takes a photo of the Sim,
   // the Claude logo on the monitor spins on hover, and a lava lamp replaces the shelf lamp
   var PROPS = { init: false, items: [], hov: null, burst: null, pend: null, ex: 0, ey: 0, lava: null, pb: null, order: [], oi: 0, t: 0 };
-  var PHOTOS = [['sim_0', 'Peace & pixels ✌️'], ['sim_1', 'Caught me laughing'], ['sim_2', 'Oh! You found me'], ['sim_3', 'Mwah 💋'], ['sim_4', 'Too cool for school']];
+  var PHOTOS = [['hawaii', '📍 Hawaii 🌺'], ['turks', '📍 Turks and Caicos 🐚'], ['puerto-rico', '📍 Puerto Rico 🍧'], ['bahamas', '📍 The Bahamas 🐷'], ['dominican', '📍 Dominican Republic 🥥'], ['usvi', '📍 US Virgin Islands 💙'], ['tahoe', '📍 Lake Tahoe, California ❄️']];
   function pgb(n) { return room.getObjectByName(n) || room.getObjectByName(n.replace(/ /g, '_')); }
   function propsInit() { if (PROPS.init || PRESET !== 'model' || BUILD || !room || !FLAMP || !pgb('Shelf Camera')) return; PROPS.init = true; room.updateMatrixWorld(true);
     [['Game Controller', 'ctrl'], ['Shelf Camera', 'cam']].forEach(function (d) { var o = pgb(d[0]); if (!o) return; var ws = o.parent.getWorldScale(new THREE.Vector3()).y || 1; PROPS.items.push({ o: o, k: d[1], y0: o.position.y, dy: 0.07 / ws, t: 0, kick: 0 }); });
@@ -3466,7 +3466,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '.sm-pb .row{display:flex;gap:10px}.sm-pb button{border:0;cursor:pointer;height:40px;padding:0 18px;border-radius:999px;font:700 14px/1 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.1px;background:#fff;color:#1D1D1F;box-shadow:0 4px 14px rgba(0,0,0,.18)}'
       + '.sm-pb button:hover{transform:translateY(-1px)}.sm-pb button.pri{background:#1D1D1F;color:#fff}html.sm-dark .sm-pb button{background:#26262B;color:#F2F2F5}html.sm-dark .sm-pb button.pri{background:#F2F2F5;color:#121215}';
     document.head.appendChild(st); var fl = document.createElement('div'); fl.className = 'sm-flash'; document.body.appendChild(fl); PROPS.flash = fl;
-    var pb = PROPS.pb = document.createElement('div'); pb.className = 'sm-pb'; pb.setAttribute('role', 'dialog'); pb.setAttribute('aria-label', 'Photo of my Sim');
+    var pb = PROPS.pb = document.createElement('div'); pb.className = 'sm-pb'; pb.setAttribute('role', 'dialog'); pb.setAttribute('aria-label', 'Travel photo of my Sim');
     pb.innerHTML = '<figure class="pol"><div class="ph"><img alt=""></div><figcaption></figcaption></figure><div class="row"><button type="button" class="pri" data-again>Take another</button><button type="button" data-x>Close</button></div>';
     document.body.appendChild(pb); pb.addEventListener('click', function (e) { if (e.target === pb) pbClose(); }); pb.querySelector('[data-x]').addEventListener('click', pbClose); pb.querySelector('[data-again]').addEventListener('click', function () { snap(true); });
     PHOTOS.forEach(function (p) { var im = new Image(); im.src = '/assets/photos/' + p[0] + '.jpg'; }); }
@@ -3474,7 +3474,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function snap(again) { pbInit(); if (!PROPS.order.length || PROPS.oi >= PROPS.order.length) { PROPS.order = PHOTOS.map(function (p, i) { return i; }).sort(function () { return Math.random() - 0.5; }); PROPS.oi = 0; }
     var p = PHOTOS[PROPS.order[PROPS.oi++]], pb = PROPS.pb, img = pb.querySelector('img'), pol = pb.querySelector('.pol');
     PROPS.items.forEach(function (it) { if (it.k === 'cam') it.kick = 1; }); shutter(); PROPS.flash.classList.remove('go'); void PROPS.flash.offsetWidth; PROPS.flash.classList.add('go');
-    img.classList.remove('dev'); img.alt = 'My Sim: ' + p[1]; img.src = '/assets/photos/' + p[0] + '.jpg'; pb.querySelector('figcaption').textContent = p[1]; pol.style.setProperty('--r', ((Math.random() * 6 - 3).toFixed(1)) + 'deg');
+    img.classList.remove('dev'); img.alt = 'My Sim on vacation: ' + p[1].replace(/📍 /, ''); img.src = '/assets/photos/' + p[0] + '.jpg'; pb.querySelector('figcaption').textContent = p[1]; pol.style.setProperty('--r', ((Math.random() * 6 - 3).toFixed(1)) + 'deg');
     if (again) { pol.style.transition = 'none'; pol.style.transform = 'translateY(24px) rotate(var(--r)) scale(.95)'; void pol.offsetWidth; pol.style.transition = ''; pol.style.transform = ''; }
     setTimeout(function () { pb.classList.add('on'); var go = function () { requestAnimationFrame(function () { img.classList.add('dev'); }); }; if (img.complete) setTimeout(go, 120); else img.onload = function () { setTimeout(go, 60); }; }, again ? 60 : 260); propHov(null); }
   function pbClose() { if (PROPS.pb) PROPS.pb.classList.remove('on'); }
