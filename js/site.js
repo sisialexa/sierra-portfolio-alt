@@ -3433,12 +3433,12 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     lavaInit();
     var cv = renderer.domElement; cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; PROPS.pend = e; PROPS.ex = e.clientX; PROPS.ey = e.clientY; });
     cv.addEventListener('pointerleave', function () { PROPS.pend = null; propHov(null); });
-    cv.addEventListener('click', function (e) { if (propHit(e) === 'cam') snap(); });
+    cv.addEventListener('click', function (e) { var h = propHit(e); if (h === 'cam') snap(); else if (h === 'win' && WIN) { WIN.tg = WIN.tg > 0.5 ? 0 : 1; propHov('win'); } });
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && PROPS.pb && PROPS.pb.classList.contains('on')) pbClose(); }); }
   function propHit(e) { if (!PROPS.init || state !== 'home' || window.__arcBusy || window.scrollY > 40) return null; var r = renderer.domElement.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera);
-    var hs = DARK.ray.intersectObjects([room, sim.g], true); for (var i = 0; i < hs.length; i++) { var o = hs[i].object, vis = true; for (var q = o; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis || (o.material && o.material.isShadowMaterial)) continue; if (/^Monitor[ _](Screen|Text)/.test(o.name)) { if (PROPS.burst && hs[i].point.distanceTo(PROPS.burst.piv.getWorldPosition(new THREE.Vector3())) < PROPS.burst.rad) return 'logo'; continue; }
-      for (q = o; q; q = q.parent) { for (var j = 0; j < PROPS.items.length; j++) if (q === PROPS.items[j].o) return PROPS.items[j].k; if (PROPS.burst && q === PROPS.burst.piv) return 'logo'; } return null; } return null; }
-  function propHov(h) { PROPS.hov = h; var tip = DARK.tip, cv = renderer.domElement; if (h === 'cam') { cv.style.cursor = 'pointer'; if (tip) { tip.textContent = 'Take a photo'; tip.style.left = PROPS.ex + 'px'; tip.style.top = PROPS.ey + 'px'; tip.classList.add('on'); } PROPS.tipOn = true; } else if (PROPS.tipOn) { PROPS.tipOn = false; if (tip && tip.textContent === 'Take a photo') tip.classList.remove('on'); } }
+    var hs = DARK.ray.intersectObjects(WIN ? [room, sim.g, WIN.g] : [room, sim.g], true); for (var i = 0; i < hs.length; i++) { var o = hs[i].object, vis = true; for (var q = o; q; q = q.parent) if (!q.visible) { vis = false; break; } if (!vis || (o.material && o.material.isShadowMaterial)) continue; if (/^Monitor[ _](Screen|Text)/.test(o.name)) { if (PROPS.burst && hs[i].point.distanceTo(PROPS.burst.piv.getWorldPosition(new THREE.Vector3())) < PROPS.burst.rad) return 'logo'; continue; }
+      for (q = o; q; q = q.parent) { for (var j = 0; j < PROPS.items.length; j++) if (q === PROPS.items[j].o) return PROPS.items[j].k; if (PROPS.burst && q === PROPS.burst.piv) return 'logo'; if (WIN && q === WIN.g) return 'win'; } return null; } return null; }
+  function propHov(h) { PROPS.hov = h; var tip = DARK.tip, cv = renderer.domElement; if (h === 'cam' || h === 'win') { cv.style.cursor = 'pointer'; if (tip) { tip.textContent = h === 'cam' ? 'Take a photo' : (WIN.tg > 0.5 ? 'Close the curtains' : 'Open the curtains'); tip.style.left = PROPS.ex + 'px'; tip.style.top = PROPS.ey + 'px'; tip.classList.add('on'); } PROPS.tipOn = true; } else if (PROPS.tipOn) { PROPS.tipOn = false; if (tip && /^(Take a photo|Close the curtains|Open the curtains)$/.test(tip.textContent)) tip.classList.remove('on'); } }
   function lavaInit() { if (PROPS.lava) return; var parts = ['Lamp Dome', 'Lamp Stem', 'Lamp Base'].map(pgb).filter(Boolean); if (!parts.length) return; var box = new THREE.Box3(); parts.forEach(function (p) { box.expandByObject(p); p.visible = false; });
     var H = (box.max.y - box.min.y) * 0.95, c = box.getCenter(new THREE.Vector3()), g = new THREE.Group(); g.name = 'Lava Lamp'; g.position.set(c.x, box.min.y, c.z);
     var metal = new THREE.MeshStandardMaterial({ color: 0xDADDE3, metalness: 0.75, roughness: 0.28 });
@@ -3456,7 +3456,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var B = PROPS.burst; if (B) { var on = PROPS.hov === 'logo'; B.v += ((on ? 2.6 : 0) - B.v) * (1 - Math.exp(-dt * 4)); B.ang += B.v * dt;
       if (!on && B.v < 0.4) { var st = Math.PI * 2 / 12, tgA = Math.round(B.ang / st) * st; B.ang += (tgA - B.ang) * (1 - Math.exp(-dt * 6)); }
       B.s += ((on ? 1.12 : 1) - B.s) * (1 - Math.exp(-dt * 10)); B.piv.quaternion.setFromAxisAngle(B.axis, B.ang); B.piv.scale.setScalar(B.s); }
-    var L = PROPS.lava; if (L) { var tt = now / 1000, k = DARK.k || 0; L.blobs.forEach(function (b, i) { var u = b.userData, y = 0.36 + (0.5 + 0.5 * Math.sin(tt * u.sp * 2 + u.ph)) * 0.4; b.position.set(Math.sin(tt * 0.4 + u.ph) * u.r * L.H, y * L.H, Math.cos(tt * 0.33 + u.ph) * u.r * L.H); var sq = 1 + 0.25 * Math.sin(tt * u.sp * 4 + u.ph); b.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); });
+    winTick(dt); var L = PROPS.lava; if (L) { var tt = now / 1000, k = DARK.k || 0; L.blobs.forEach(function (b, i) { var u = b.userData, y = 0.36 + (0.5 + 0.5 * Math.sin(tt * u.sp * 2 + u.ph)) * 0.4; b.position.set(Math.sin(tt * 0.4 + u.ph) * u.r * L.H, y * L.H, Math.cos(tt * 0.33 + u.ph) * u.r * L.H); var sq = 1 + 0.25 * Math.sin(tt * u.sp * 4 + u.ph); b.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); });
       L.glassM.emissiveIntensity = 0.12 + k * 1.1; L.blobM.emissiveIntensity = 0.25 + k * 1.6; } }
   // ---- photo booth ----
   function pbInit() { if (PROPS.pb) return; var st = document.createElement('style');
@@ -3481,6 +3481,43 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     if (again) { pol.style.transition = 'none'; pol.style.transform = 'translateY(24px) rotate(var(--r)) scale(.95)'; void pol.offsetWidth; pol.style.transition = ''; pol.style.transform = ''; }
     setTimeout(function () { pb.classList.add('on'); var go = function () { requestAnimationFrame(function () { img.classList.add('dev'); }); }; if (img.complete) setTimeout(go, 120); else img.onload = function () { setTimeout(go, 60); }; }, again ? 60 : 260); propHov(null); }
   function pbClose() { if (PROPS.pb) PROPS.pb.classList.remove('on'); }
+  // ALT: floating window behind the floor lamp, with a sky view (day / night) and curtains that open and close on click
+  var WIN = null;
+  function winSky(night) { var c = document.createElement('canvas'); c.width = 512; c.height = 512; var g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+    if (night) { gr.addColorStop(0, '#0E1638'); gr.addColorStop(0.6, '#26285A'); gr.addColorStop(1, '#4A3A6E'); } else { gr.addColorStop(0, '#7EC3F2'); gr.addColorStop(0.65, '#BFE3FA'); gr.addColorStop(1, '#F6E4EC'); }
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512); var rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; })(night ? 7 : 3);
+    if (night) { for (var i = 0; i < 90; i++) { var r = rnd() * 1.6 + 0.4; g.fillStyle = 'rgba(255,255,240,' + (0.4 + rnd() * 0.6) + ')'; g.beginPath(); g.arc(rnd() * 512, rnd() * 380, r, 0, 7); g.fill(); }
+      var mg = g.createRadialGradient(370, 120, 0, 370, 120, 90); mg.addColorStop(0, 'rgba(255,244,214,.55)'); mg.addColorStop(1, 'rgba(255,244,214,0)'); g.fillStyle = mg; g.fillRect(260, 10, 220, 220);
+      g.fillStyle = '#FFF4D6'; g.beginPath(); g.arc(370, 120, 34, 0, 7); g.fill(); g.fillStyle = '#26285A'; g.globalAlpha = 0.9; g.beginPath(); g.arc(386, 110, 30, 0, 7); g.fill(); g.globalAlpha = 1; }
+    else { [[110, 150, 1], [360, 90, 0.8], [300, 300, 1.15], [70, 380, 0.7]].forEach(function (cl) { g.fillStyle = 'rgba(255,255,255,.92)'; [[0, 0, 34], [30, -12, 30], [58, 2, 26], [-28, 6, 24], [18, 12, 28]].forEach(function (b) { g.beginPath(); g.arc(cl[0] + b[0] * cl[2], cl[1] + b[1] * cl[2], b[2] * cl[2], 0, 7); g.fill(); }); }); }
+    var t = new THREE.CanvasTexture(c); if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; return t; }
+  function winBuild() { if (WIN || PRESET !== 'model' || !FLAMP || FLAMP === 1 || !room) return; var scr = room.getObjectByName('Monitor Screen') || room.getObjectByName('Monitor_Screen'); room.updateMatrixWorld(true);
+    var n = new THREE.Vector3(0, 0, 1); if (scr && scr.geometry) { scr.geometry.computeBoundingBox(); var sz = scr.geometry.boundingBox.getSize(new THREE.Vector3()), ax = (sz.x <= sz.y && sz.x <= sz.z) ? 0 : (sz.y <= sz.z ? 1 : 2), loc = new THREE.Vector3(); loc.setComponent(ax, 1); n = loc.transformDirection(scr.matrixWorld); }
+    if (!(window.WIN_POS && window.WIN_POS.mon)) { n = camera.position.clone().sub(FLAMP.g.position); } n.y = 0; n.normalize(); var sp = scr ? scr.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(); if (n.dot(camera.position.clone().sub(sp)) < 0) n.negate();
+    var P = window.WIN_POS || {}, L = FLAMP.L, W = L * (P.w || 0.44), H = L * (P.h || 0.52), up = new THREE.Vector3(0, 1, 0), rt = new THREE.Vector3().crossVectors(up, n).normalize();
+    var c = FLAMP.g.position.clone().addScaledVector(n, -L * (P.back != null ? P.back : 0.5)).addScaledVector(rt, L * (P.dx != null ? P.dx : -0.04)); c.y += L * (P.y != null ? P.y : 0.8);
+    var g = new THREE.Group(); g.name = 'Window'; g.position.copy(c); g.lookAt(c.clone().add(n)); scene.add(g);
+    var frameM = new THREE.MeshPhysicalMaterial({ color: 0xF4F3F1, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), t = L * 0.034, d = L * 0.05;
+    function bar(w, h, x, y, z, dd, m) { var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd || d), m || frameM); b.position.set(x, y, z || 0); g.add(b); return b; }
+    var day = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: winSky(false) })), night = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: winSky(true), transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+    day.position.z = -d * 0.2; night.position.z = -d * 0.18; g.add(day); g.add(night);
+    bar(W + 2 * t, t, 0, H / 2 + t / 2); bar(W + 2 * t, t, 0, -H / 2 - t / 2); bar(t, H, -W / 2 - t / 2, 0); bar(t, H, W / 2 + t / 2, 0); bar(t * 0.55, H, 0, 0, 0, d * 0.6); bar(W, t * 0.55, 0, H * 0.08, 0, d * 0.6);
+    bar(W + 2 * t + L * 0.05, t * 0.7, 0, -H / 2 - t - t * 0.35, d * 0.35, d * 1.7);
+    var metal = new THREE.MeshStandardMaterial({ color: 0xDADDE3, metalness: 0.75, roughness: 0.28 }), yTop = H / 2 + t + L * 0.07, zc = d * 0.9, RW = W + L * 0.26;
+    var rod = new THREE.Mesh(new THREE.CylinderGeometry(L * 0.008, L * 0.008, RW, 16), metal); rod.rotation.z = Math.PI / 2; rod.position.set(0, yTop, zc); g.add(rod);
+    [-1, 1].forEach(function (s) { var f = new THREE.Mesh(new THREE.SphereGeometry(L * 0.019, 16, 12), metal); f.position.set(s * RW / 2, yTop, zc); g.add(f); });
+    var curM = new THREE.MeshStandardMaterial({ color: window.CURTAIN_C || 0xF0A6B9, roughness: 0.92, side: THREE.DoubleSide }), yBot = -H / 2 - t - L * 0.09, panels = [];
+    [-1, 1].forEach(function (s) { var geo = new THREE.PlaneGeometry(1, 1, 48, 1), m = new THREE.Mesh(geo, curM); m.position.z = zc + L * 0.012; g.add(m); panels.push({ m: m, s: s }); });
+    g.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    WIN = { g: g, W: W, H: H, L: L, RW: RW, yTop: yTop, yBot: yBot, panels: panels, night: night, o: 1, tg: 1, v: 0, sw: 0, t: 0 }; winShape(); }
+  function winShape() { var Wn = WIN, o = Wn.o, out = Wn.RW / 2 - Wn.L * 0.02, fold = 7;
+    Wn.panels.forEach(function (p) { var inner = o * (Wn.W / 2 - Wn.W * 0.08) - Wn.L * 0.01, xo = p.s * out, xi = p.s * Math.max(-Wn.L * 0.012, out - (out - inner) - (1 - o) * 0) ;
+      xi = p.s * (o * (out - Wn.W * 0.2) - Wn.L * 0.012); var pos = p.m.geometry.attributes.position, amp = Wn.L * (0.012 + 0.016 * o), sway = Wn.sw;
+      for (var i = 0; i < pos.count; i++) { var u = (i % 49) / 48, top = i < 49, x = xo + (xi - xo) * u, y = top ? Wn.yTop - Wn.L * 0.01 : Wn.yBot, z = amp * Math.sin(u * fold * Math.PI * 2) * (0.35 + 0.65 * u);
+        if (!top) { x += sway * u * Wn.L * 0.05; z += Math.abs(sway) * u * Wn.L * 0.02; } pos.setXYZ(i, x, y, z); }
+      pos.needsUpdate = true; p.m.geometry.computeVertexNormals(); p.m.geometry.computeBoundingSphere(); p.m.geometry.computeBoundingBox(); }); }
+  function winTick(dt) { if (!WIN) return; var k = (typeof DARK !== 'undefined' && DARK.k) || 0; WIN.night.material.opacity = k; WIN.night.visible = k > 0.01;
+    var o0 = WIN.o; WIN.o += (WIN.tg - WIN.o) * (1 - Math.exp(-dt * 4.5)); var mv = WIN.o - o0; WIN.sw += (mv * 40 - WIN.sw) * (1 - Math.exp(-dt * 6)); if (Math.abs(mv) > 1e-5 || Math.abs(WIN.sw) > 1e-4) winShape(); }
   function floorLampTick() { if (!FLAMP || FLAMP === 1 || FLAMP.done) return; var k = Math.min(1, (performance.now() - FLAMP.t0) / 520), s = k * (1 + 0.28 * Math.sin(k * Math.PI)); FLAMP.g.scale.setScalar(Math.max(0.001, s)); if (k >= 1) FLAMP.done = true; }
   // ALT: 3D side of dark mode — dims the room, switches the floor lamp on, click/tap the lamp to toggle
   var DARK = { k: window.__smDarkT || 0, exp0: null, pl: null, ray: new THREE.Raycaster(), v2: new THREE.Vector2(), hov: false, tip: null, init: false, scr: [] };
@@ -3763,7 +3800,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       var face = new THREE.Vector3(0, 0, 1).applyQuaternion(q0); var phi = -Math.atan2(face.x, face.z), S = 1.2;
       var holder = new THREE.Group(); holder.rotation.y = phi; holder.scale.setScalar(S); room.add(holder);
       m.position.set(-sp0.x, -sp0.y, -sp0.z); holder.add(m);
-      room.updateMatrixWorld(true); floorLamp(); if (FLAMP && FLAMP !== 1) FLAMP.done = true; lavaInit();
+      room.updateMatrixWorld(true); floorLamp(); if (FLAMP && FLAMP !== 1) FLAMP.done = true; lavaInit(); try { winBuild(); } catch (e) { console.warn('window', e); }
       if (PRESET === 'model' && !window.__casIntroDone && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { m.updateMatrixWorld(true); BSLOT = {};
         var byName = function (n) { return m.getObjectByName(n) || m.getObjectByName(n.replace(/ /g, '_')); };
         [['Round Rug'], ['Mirror'], ['Desk Setup'], ['Group'], ['Shelf Bottom', 'Shelf Top', 'Book 0', 'Book 1', 'Book 2', 'Book 3', 'Lamp Dome', 'Lamp Stem', 'Lamp Base', 'LED Bottom', 'LED Top'], ['Shelf Hanging Plant'], ['Shelf Camera'], ['Game Controller']].forEach(function (names) {
@@ -3892,7 +3929,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
           for (var q = 0; q < hits.length; q++) { var hv = hits[q]; if (!hv.face || !hv.object.visible) continue; var nrm = hv.face.normal.clone().transformDirection(hv.object.matrixWorld); if (nrm.dot(rc.ray.direction) > 0) nrm.negate(); if (Math.abs(nrm.y) > 0.3) break;
             placed = true; clearInterval(iv); var hh = 2 * hv.distance * Math.tan(camera.fov * Math.PI / 360) * (window.NEON_H || 0.135); mk(hv.point.clone(), nrm, hh); return; }
           placed = true; clearInterval(iv); window.__neon = 'miss'; }, 250); })();
-      var go = function () { if (BSLOT && simNode) { SIMN = { o: simNode, s: simNode.scale.clone() }; simNode.scale.setScalar(0.001); } if (BSLOT) { var ord = [BSLOT['Round Rug'], BSLOT['Mirror'], BSLOT.__arcade, BSLOT['Group'], FLAMP && FLAMP.g, BSLOT['Desk Setup'], BSLOT['Shelf Bottom'], PROPS.lava && PROPS.lava.g, BSLOT['Shelf Hanging Plant'], BSLOT['Shelf Camera'], BSLOT['Game Controller']]; BUILD = ord.filter(Boolean); BUILD.forEach(function (o) { o.scale.setScalar(0.001); }); }
+      var go = function () { if (BSLOT && simNode) { SIMN = { o: simNode, s: simNode.scale.clone() }; simNode.scale.setScalar(0.001); } if (BSLOT) { var ord = [BSLOT['Round Rug'], BSLOT['Mirror'], BSLOT.__arcade, BSLOT['Group'], FLAMP && FLAMP.g, WIN && WIN.g, BSLOT['Desk Setup'], BSLOT['Shelf Bottom'], PROPS.lava && PROPS.lava.g, BSLOT['Shelf Hanging Plant'], BSLOT['Shelf Camera'], BSLOT['Game Controller']]; BUILD = ord.filter(Boolean); BUILD.forEach(function (o) { o.scale.setScalar(0.001); }); }
         else { if (FLAMP && FLAMP.g) FLAMP.g.scale.setScalar(1); if (BSLOT && BSLOT.__arcade) BSLOT.__arcade.scale.setScalar(1); }
         try { renderer.compile(scene, camera); } catch (e) {} requestAnimationFrame(function () { startIntro(); if (onStatus) onStatus('ready'); }); };
       var w0 = performance.now(); (function wait() { if ((window.__arcade || !BSLOT || !BSLOT.__arcade) && poseObj[0] || performance.now() - w0 > 7000) go(); else setTimeout(wait, 60); })();
