@@ -30,7 +30,7 @@ function buildIntroHTML() {
     + '.st-badge svg{width:36px;height:36px}'
     + '.st-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.st-role{font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:600;font-size:12.5px;letter-spacing:-0.1px;line-height:1;white-space:nowrap;color:#5B6E8C}.st-tag{font-family:Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;font-weight:600;font-size:13px;letter-spacing:-0.1px;line-height:1.2;white-space:nowrap;color:#6B7A93;margin:9px 0 0 14px}'
     + '.st-name{font-family:Satoshi,-apple-system,BlinkMacSystemFont,\'SF Pro Display\',\'SF Pro Text\',\'Helvetica Neue\',Helvetica,Arial,sans-serif;font-weight:700;font-size:21px;letter-spacing:-0.2px;line-height:1;white-space:nowrap;color:#253A5E}'
-    + '.st-cluster{position:relative;width:208px;height:108px;margin:10px 0 0 30px}'
+    + '.st-cluster{position:relative;width:208px;height:108px;margin:10px 0 0 30px}.st-cluster.st-row{width:246px;height:70px}'
     + '.st-hex{position:absolute;width:78px;height:68px;padding:0;border:none;background:none;cursor:default}'
     + '.st-hex .o{position:absolute;inset:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#FFFFFF}'
     + '.st-hex .i{position:absolute;inset:3px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(circle at 50% 30%,#F4FAFF,#CFE6F7 60%,#9FC9EA);display:flex;align-items:center;justify-content:center}'
@@ -43,12 +43,13 @@ function buildIntroHTML() {
     
     + '.st-tip{position:absolute;left:50%;width:auto;padding:0;border-radius:8px;background:none;box-shadow:0 4px 12px rgba(30,50,80,0.25);opacity:0;transform:translate(-50%,-4px);transition:opacity .15s,transform .15s;pointer-events:none;overflow:hidden;z-index:2;white-space:nowrap}.st-hex:hover .st-tip,.st-hex:focus-visible .st-tip{opacity:1;transform:translate(-50%,0)}.st-tip b{display:block;padding:6px 12px;background:linear-gradient(#5AA2E6,#2F72C2);color:#FFFFFF;font-size:13px;font-weight:600;letter-spacing:-0.1px}'
     + '</style>';
-  var pos = [[0, 0], [65, 38], [130, 0]];
+  var ROW0 = Math.min(window.innerWidth || 9999, document.documentElement.clientWidth || 9999) >= 600; // ALT: desktop traits sit in one row from the first frame
+  var pos = ROW0 ? [[0, 0], [82, 0], [164, 0]] : [[0, 0], [65, 38], [130, 0]];
   var hexes = T.map(function (t, k) {
     return '<button type="button" class="st-hex" aria-label="Trait: ' + t[1] + '" style="left:' + pos[k][0] + 'px;top:' + pos[k][1] + 'px"><span class="o"></span><span class="i">' + TRAIT_SVG[t[0]] + '</span>'
       + '<span class="st-tip" style="top:' + (pos[k][1] ? 74 : 72) + 'px"><b>' + t[1] + '</b></span></button>';
   }).join('');
-  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span></span></button><div class="st-cluster">' + hexes + '</div></div>';
+  return css + '<div class="st-intro"><button type="button" data-about="1" class="st-tab" title="About me" aria-label="Sierra McRay, about me"><span class="st-badge">' + PLUMBOB_SVG + '</span><span class="st-txt"><span class="st-name">Sierra McRay</span><span class="st-role">Product designer · 2 yrs · GenAI at Meta</span></span></button><div class="st-cluster' + (ROW0 ? ' st-row' : '') + '">' + hexes + '</div></div>';
 }
 
 var PAGEZ = 1;
@@ -3388,7 +3389,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var b = FIT.box, rc = renderer.domElement.getBoundingClientRect(), top = 1e9, x0 = 1e9, x1 = -1e9;
     for (var i = 0; i < 4; i++) { FIT.v.set(i & 1 ? b.max.x : b.min.x, b.max.y, i & 2 ? b.max.z : b.min.z).project(camera); var x = rc.left + (FIT.v.x + 1) / 2 * rc.width, y = rc.top + (1 - FIT.v.y) / 2 * rc.height; top = Math.min(top, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     var cr = cl.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1, ct = cr.top, over = x1 > cr.left - 10 && x0 < cr.left + 250 * z, gap = 16, mode, sc = 1;
-    if (!over || ct + 106 * z + gap <= top) mode = 'zig'; else if (ct + 68 * z + gap <= top) mode = 'row'; else { mode = 'row'; sc = Math.max(0.72, (top - gap - ct) / (68 * z)); }
+    if (!over || ct + 68 * z + gap <= top) mode = 'row'; else { mode = 'row'; sc = Math.max(0.72, (top - gap - ct) / (68 * z)); }
     var key = mode + sc.toFixed(2); if (key === FIT.mode) return; FIT.mode = key; var P = mode === 'zig' ? ZIG : ROW;
     for (var k = 0; k < 3; k++) { hx[k].style.transition = 'left .3s ease, top .3s ease'; hx[k].style.left = P[k][0] + 'px'; hx[k].style.top = P[k][1] + 'px'; }
     cl.style.height = (mode === 'zig' ? 108 : 70) + 'px'; cl.style.width = (mode === 'zig' ? 208 : 246) + 'px'; cl.style.transformOrigin = '0 0'; cl.style.transition = 'transform .3s ease'; cl.style.transform = sc < 1 ? 'scale(' + sc.toFixed(3) + ')' : ''; }
