@@ -63,6 +63,8 @@ function fitPage() {
 function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function gbr(el) { var r = el.getBoundingClientRect(), z = PAGEZ || 1; if (z === 1) return r; return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z, x: r.x / z, y: r.y / z }; }
   fitPage(); var fitT = null; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { fitPage(); window.dispatchEvent(new Event('cas-fit')); }, 60); });
+  // ALT: a scrollbar appearing or going away changes the usable width without a resize event; refit when it does
+  (function () { var lw = document.documentElement.clientWidth; setInterval(function () { var cw = document.documentElement.clientWidth; if (cw !== lw) { lw = cw; window.dispatchEvent(new Event('resize')); } }, 250); })();
   var DLIGHT = null, ROOMENV = null;
   var MO = window.MeshoptDecoder || null, LITE = { '/assets/1973a6fee95659d572cf79a314fd5f08.glb': '/assets/e9aa6f3a1d47ad5b626aecf2002500d7.glb', '/assets/ad5f363e0da8d787c7764c575c41d168.glb': '/assets/df99585cff422754ed1dc0e795303961.glb', '/assets/99c1ecbc180ce2cf076778c2b45c6688.glb': '/assets/27735987912daa2aca079a45e9b4f745.glb' };
   var INTRO = -1, BUILD = null, SIMN = null, BSLOT = null;
@@ -3157,6 +3159,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var rv = pnl.querySelectorAll('.cs-rv');
     if ('IntersectionObserver' in window && !reduce) { var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } }); }, { root: pnl, rootMargin: '0px 0px -8% 0px', threshold: 0.12 }); [].forEach.call(rv, function (el) { io.observe(el); }); }
     else [].forEach.call(rv, show);
+    // ALT: anything already on the first screen (even partly) appears with the opening UI instead of waiting for a scroll
+    [].forEach.call(rv, function (el) { if (gbr(el).top - gbr(pnl).top < pnl.clientHeight) show(el); });
     [].forEach.call(pnl.querySelectorAll('.cs-card[data-count],.cs-card'), function (el) { if (!el.classList.contains('cs-rv') && el.querySelector('[data-count]')) show(el); });
     // jump nav
     var jb = pnl.querySelectorAll('.cs-jump button'), ids = [].map.call(jb, function (b) { return b.getAttribute('data-j'); });
@@ -4113,10 +4117,12 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     window.addEventListener('resize', pinAlign); setInterval(pinAlign, 500); pinAlign();
     window.addEventListener('scroll', function () { hb.classList.toggle('on', window.scrollY > 10 && state === 'home'); }, { passive: true });
     var de = document.documentElement;
-    setInterval(function () { var galOn = typeof gal !== 'undefined' && gal && gal.style.display === 'flex'; var lock = state !== 'home' || galOn;
+    setInterval(function () { var galOn = typeof gal !== 'undefined' && gal && gal.style.display === 'flex'; var lock = state !== 'home' || galOn; if (!de.style.overflow) SBW = window.innerWidth - de.clientWidth > 0;
       sec.style.display = (state === 'home' || ovOn) ? '' : 'none';
-      if (lock) { if (window.scrollY > 0 && !ovOn) window.scrollTo(0, 0); if (de.style.overflow !== 'hidden') de.style.overflow = 'hidden'; }
-      else if (de.style.overflow) de.style.overflow = ''; }, 120);
+      if (lock) { if (window.scrollY > 0 && !ovOn) window.scrollTo(0, 0); if (de.style.overflow !== 'hidden') { de.style.overflow = 'hidden'; de.style.overflowY = SBW ? 'scroll' : 'hidden'; } }
+      else if (de.style.overflow) { de.style.overflow = ''; de.style.overflowY = ''; } }, 120);
+    // ALT: keep the scrollbar track while About / gallery / case studies are open, so the page width never jumps
+    var SBW = false;
   })();
   root._cas = { openExp: openExp, openCase: openCase, goHome: goHome, openAbout: openAboutPage }; (function () { var lg = document.querySelector('img[alt="Sierra McRay"]'); if (lg && !lg._wired) { lg._wired = true; lg.style.cursor = 'pointer'; lg.setAttribute('role', 'link'); lg.setAttribute('tabindex', '0'); lg.setAttribute('title', 'Back to my Sim'); var goSim = function () { if (typeof gal !== 'undefined' && gal.style.display === 'flex') closeGallery(); if (state !== 'home') goHome(); }; lg.addEventListener('click', goSim); lg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goSim(); } }); lg.style.transition = 'opacity .15s'; lg.addEventListener('mouseenter', function () { lg.style.opacity = '0.7'; }); lg.addEventListener('mouseleave', function () { lg.style.opacity = '1'; }); } })();
   (function () { var gw = document.getElementById('go-work'); if (!gw || gw._wired) return; gw._wired = true; })();
