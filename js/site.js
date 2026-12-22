@@ -4230,3 +4230,35 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   window.smSetDark = function (v) { v = !!v; if (v === document.documentElement.classList.contains('sm-dark')) return; var h = document.documentElement; h.classList.add('sm-dk-anim'); h.classList.toggle('sm-dark', v); window.__smDarkT = v ? 1 : 0; try { sessionStorage.setItem('sm-dark', v ? '1' : '0'); } catch (e) {} clearTimeout(tmr); tmr = setTimeout(function () { h.classList.remove('sm-dk-anim'); }, 700); try { window.dispatchEvent(new CustomEvent('sm-dark', { detail: v })); } catch (e) {} };
   window.smToggleDark = function () { window.smSetDark(!document.documentElement.classList.contains('sm-dark')); };
 })();
+
+// ALT: phones keep the LinkedIn "in" and fold Home / About me / My gallery into a hamburger menu
+(function () {
+  function init() {
+    var nav = document.querySelector('.sm-contact'); if (!nav || nav.querySelector('.sm-burger')) return;
+    var F = 'Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
+    var st = document.createElement('style');
+    st.textContent = '.sm-burger,.sm-menu{display:none}'
+      + '@media (max-width:599px){.sm-contact .sm-nav-t{display:none!important}'
+      + '.sm-burger{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 -4px 0 -4px;padding:0;border:0;border-radius:999px;background:none;color:#1D1D1F;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '.sm-burger:active{background:rgba(60,60,67,.08)}.sm-burger svg{width:18px;height:18px;display:block;margin-top:-2px}'
+      + '.sm-menu{display:block;position:fixed;top:60px;right:12px;z-index:80;min-width:196px;padding:6px;border-radius:18px;background:#FFFFFF;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 14px 34px rgba(20,25,40,.18);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .18s ease,transform .18s ease}'
+      + '.sm-menu.on{opacity:1;transform:none;pointer-events:auto}'
+      + '.sm-menu button{display:flex;align-items:center;width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:none;color:#1D1D1F;font:700 15.5px/1 ' + F + ';letter-spacing:-.15px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}'
+      + '.sm-menu button:active{background:rgba(60,60,67,.08)}'
+      + 'html.sm-dark .sm-burger,html.sm-dark .sm-menu button{color:#F2F2F5}html.sm-dark .sm-menu{background:#1F2026;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.45)}html.sm-dark .sm-menu button:active,html.sm-dark .sm-burger:active{background:rgba(255,255,255,.08)}}';
+    document.head.appendChild(st);
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sm-burger'; bt.setAttribute('aria-label', 'Open menu'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-haspopup', 'true');
+    bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+    nav.appendChild(bt);
+    var mn = document.createElement('div'); mn.className = 'sm-menu'; mn.setAttribute('role', 'menu');
+    Array.prototype.forEach.call(nav.querySelectorAll('.sm-nav-t'), function (src) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = src.textContent; b.addEventListener('click', function () { close(); src.click(); }); mn.appendChild(b); });
+    document.body.appendChild(mn);
+    function open() { mn.classList.add('on'); bt.setAttribute('aria-expanded', 'true'); bt.setAttribute('aria-label', 'Close menu'); }
+    function close() { mn.classList.remove('on'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-label', 'Open menu'); }
+    bt.addEventListener('click', function (e) { e.stopPropagation(); if (mn.classList.contains('on')) close(); else open(); });
+    document.addEventListener('click', function (e) { if (mn.classList.contains("on") && !mn.contains(e.target) && !bt.contains(e.target)) close(); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    window.addEventListener('resize', function () { if (window.innerWidth >= 600) close(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
