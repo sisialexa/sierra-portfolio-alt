@@ -55,7 +55,10 @@ function buildIntroHTML() {
 var PAGEZ = 1;
 function fitPage() {
   var o = document.getElementById('cas-model'); o = o && o.parentElement && o.parentElement.parentElement; if (!o) return;
-  var de = document.documentElement, w = de.clientWidth || innerWidth, h = innerHeight, z = Math.max(1, Math.min(w / 1440, h / 900)); var sr = (screen && screen.width && screen.height) ? Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) : 0; if (w >= 900 && z <= 1 && Math.abs(sr - 1.6) < 0.02) z = Math.min(w / 1440, h / 900);
+  var de = document.documentElement, w = de.clientWidth || innerWidth, h = innerHeight;
+  // ALT: on phones the address bar slides in/out while scrolling and changes innerHeight; keep the room's size fixed unless the width changes (rotation)
+  var touchy = (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) || w < 600; if (touchy && fitPage._w === w && fitPage._h) h = fitPage._h; fitPage._w = w; fitPage._h = h;
+  var z = Math.max(1, Math.min(w / 1440, h / 900)); var sr = (screen && screen.width && screen.height) ? Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) : 0; if (w >= 900 && z <= 1 && Math.abs(sr - 1.6) < 0.02) z = Math.min(w / 1440, h / 900);
   if (!('zoom' in de.style)) z = 1;
   PAGEZ = z; de.style.zoom = z === 1 ? '' : String(z);
   o.style.setProperty('--vw', (w / z) + 'px'); o.style.setProperty('--vh', (h / z) + 'px');
@@ -3326,8 +3329,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var pb = new THREE.Box3().setFromObject(plant), db = new THREE.Box3().setFromObject(desk), sb = pb.clone(); if (pb.isEmpty() || db.isEmpty() || sb.isEmpty()) { FLAMP = null; return; }
     var cr = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); cr.y = 0; cr.normalize(); var fw = new THREE.Vector3(); camera.getWorldDirection(fw); fw.y = 0; fw.normalize();
     function ext(b, ax, mx) { var v = mx ? -1e9 : 1e9; for (var i = 0; i < 8; i++) { var c = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, b.min.y, i & 2 ? b.max.z : b.min.z), d = c.dot(ax); v = mx ? Math.max(v, d) : Math.min(v, d); } return v; }
-    var LP = window.FLAMP_POS || {}, L = (pb.max.y - pb.min.y) * 1.38 * (LP.h || 1), floorY = Math.min(pb.min.y, db.min.y);
-    var pc = pb.getCenter(new THREE.Vector3()), sx = (ext(pb, cr, true) * 0.5 + ext(db, cr, false) * 0.5) + (LP.dx != null ? LP.dx : 0.14) * L, sz = pc.dot(fw) + (LP.back != null ? LP.back : 0.35) * L + (LP.dz || 0) * L;
+    var LP = window.FLAMP_POS || {}, Lb = (pb.max.y - pb.min.y) * 1.38 * (LP.h || 1), L = Lb * (PH ? (window.LAMP_PH || 0.72) : 1), floorY = Math.min(pb.min.y, db.min.y);
+    var pc = pb.getCenter(new THREE.Vector3()), sx = (ext(pb, cr, true) * 0.5 + ext(db, cr, false) * 0.5) + (LP.dx != null ? LP.dx : 0.14) * Lb, sz = pc.dot(fw) + (LP.back != null ? LP.back : 0.35) * Lb + (LP.dz || 0) * Lb;
     var pos = cr.clone().multiplyScalar(sx).add(fw.clone().multiplyScalar(sz)); pos.y = floorY;
     var dome = gb('Lamp Dome'), stem = gb('Lamp Stem'), dm = dome && dome.isMesh ? dome.material : null, stm = stem && stem.isMesh ? stem.material : null;
     var white = stm ? stm.clone() : new THREE.MeshPhysicalMaterial({ color: 0xf4f3f1, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), shadeM = dm ? dm.clone() : white.clone();
@@ -3340,7 +3343,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var shade = new THREE.Mesh(new THREE.LatheGeometry(shP, 64), shadeM); shade.position.y = 0.88 * L; g.add(shade); shadeM.side = THREE.DoubleSide;
     var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03 * L, 24, 16), bulbM); bulb.position.y = 0.875 * L; g.add(bulb);
     g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.position.copy(pos); g.scale.setScalar(0.001); scene.add(g);
-    FLAMP = { g: g, bulb: bulbM, shade: shadeM, L: L, t0: performance.now() }; window.__floorLamp = FLAMP; }
+    FLAMP = { g: g, bulb: bulbM, shade: shadeM, L: L, Lb: Lb, t0: performance.now() }; window.__floorLamp = FLAMP; }
   // ALT: playable arcade — the cabinet's screen runs Plumbob Catch; click the cabinet to zoom into the screen and play
   var ARC = { init: false, plane: null, tex: null, z: null, on: false, ov: null, home: null, PW: 0.416, PH: 0.356 };
   function arcVis(o) { for (var q = o; q; q = q.parent) if (!q.visible) return false; return true; }
@@ -3406,7 +3409,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function bubInit() { if (BUB.el) return; var st = document.createElement('style');
     st.textContent = '.sm-bub{position:fixed;z-index:6;pointer-events:none;opacity:0;transform:scale(.6);transform-origin:0% 100%;transition:opacity .28s ease,transform .42s cubic-bezier(.34,1.56,.64,1)}'
       + '.sm-bub.on{opacity:1;transform:scale(1)}.sm-bub .b{position:relative;max-width:236px;padding:12px 16px 13px;border-radius:22px;background:#fff;color:#24324A;font:600 14px/1.32 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.15px;box-shadow:0 8px 24px rgba(36,50,74,.14),0 0 0 1px rgba(36,50,74,.05)}'
-      + '.sm-bub .d{position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(36,50,74,.12),0 0 0 1px rgba(36,50,74,.05)}.sm-bub .d1{width:15px;height:15px;left:6px;bottom:-15px}.sm-bub .d2{width:9px;height:9px;left:-6px;bottom:-29px}'
+      + '.sm-bub .d{position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(36,50,74,.12),0 0 0 1px rgba(36,50,74,.05)}.sm-bub .d1{width:15px;height:15px;left:6px;bottom:-15px}.sm-bub .d2{width:9px;height:9px;left:-6px;bottom:-29px}.sm-bub.l{transform-origin:100% 100%}.sm-bub.l .b{max-width:118px;font-size:13px;padding:10px 13px 11px}.sm-bub.l .d1{left:auto;right:6px}.sm-bub.l .d2{left:auto;right:-6px}'
       + 'html.sm-dark .sm-bub .b,html.sm-dark .sm-bub .d{background:#26262B;color:#F2F2F5;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.07)}'
       + '@media (max-width:600px){.sm-bub .b{max-width:178px;font-size:12.5px;padding:10px 13px 11px;border-radius:18px}}';
     document.head.appendChild(st); var el = BUB.el = document.createElement('div'); el.className = 'sm-bub'; el.setAttribute('aria-hidden', 'true');
@@ -3421,7 +3424,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var U = lookPrep(poseShown), L = U && poseObj[poseShown].userData.lookL;
     if (L) { var v = BUB.v.set(L.x, L.top, L.z); sim.g.localToWorld(v); v.project(camera); var rc = renderer.domElement.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1;
       var sx = rc.left + (v.x + 1) / 2 * rc.width, sy = rc.top + (1 - v.y) / 2 * rc.height, bw = BUB.el.offsetWidth * z, bh = BUB.el.offsetHeight * z;
-      var x = sx + (PH ? 18 : 34) * z, y = sy - bh - (PH ? 2 : 6) * z; x = Math.min(x, window.innerWidth - bw - 12); y = Math.max(y, (PH ? 150 : 70) * z);
+      var x = PH ? sx - bw - 22 * z : sx + 34 * z, y = PH ? sy - 26 * z : sy - bh - 6 * z; x = Math.max(10 * z, Math.min(x, window.innerWidth - bw - 12)); if (PH) { var cl0 = document.querySelector('.st-cluster'); if (cl0) y = Math.max(y, cl0.getBoundingClientRect().bottom + 6 * z); } else y = Math.max(y, 70 * z); if (PH && !BUB.el.classList.contains('l')) BUB.el.classList.add('l');
       BUB.el.style.left = (x / z) + 'px'; BUB.el.style.top = (y / z) + 'px'; } else want = false;
     if (want !== BUB.on) { BUB.on = want; BUB.el.classList.toggle('on', want); } }
   // ALT: interactive props — the controller and camera lift on hover, the camera takes a photo of the Sim,
@@ -3503,7 +3506,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var t = new THREE.CanvasTexture(c); if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; return t; }
   // ALT (phones): bring the desktop shelves (with books, lava lamp, camera, controller, hanging plant) in behind the floor lamp
   function shelfPH() { var sh = BSLOT && BSLOT['Shelf Bottom']; if (!sh || !FLAMP || FLAMP === 1) return; scene.updateMatrixWorld(true);
-    var P = window.SHELF_PH || {}, L = FLAMP.L, n = camera.position.clone().sub(FLAMP.g.position); n.y = 0; n.normalize(); var rt = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), n).normalize();
+    var P = window.SHELF_PH || {}, L = FLAMP.Lb || FLAMP.L, n = camera.position.clone().sub(FLAMP.g.position); n.y = 0; n.normalize(); var rt = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), n).normalize();
     var from = sh.getWorldPosition(new THREE.Vector3()), to = FLAMP.g.position.clone().addScaledVector(n, -L * (P.back != null ? P.back : 0.75)).addScaledVector(rt, L * (P.dx != null ? P.dx : -0.18));
     var d = new THREE.Vector3(to.x - from.x, L * (P.dy || 0), to.z - from.z);
     [sh, BSLOT['Shelf Hanging Plant'], BSLOT['Shelf Camera'], BSLOT['Game Controller'], PROPS.lava && PROPS.lava.g].forEach(function (o) { if (!o || !o.parent) return; var w = o.getWorldPosition(new THREE.Vector3()).add(d); o.parent.updateMatrixWorld(true); o.position.copy(o.parent.worldToLocal(w)); }); }
@@ -3745,7 +3748,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   renderer.domElement.addEventListener('click', function (e) { var o = pick(e); if (o) clickObj(o); });
   var drag = null; renderer.domElement.addEventListener('pointerdown', function (e) { if (!pick(e)) drag = e.clientX; }); window.addEventListener('pointerup', function () { drag = null; }); renderer.domElement.addEventListener('pointermove', function (e) { if (drag != null) { rotGoal += (e.clientX - drag) * 0.01; drag = e.clientX; } });
   // ---------- loop ----------
-  function resize() { var w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = Math.max(1, w - 2 * SX) / Math.max(1, h - EXT); camera.updateProjectionMatrix(); }
+  function resize() { var w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; if (resize._w === w && resize._h === h) return; resize._w = w; resize._h = h; renderer.setSize(w, h, false); camera.aspect = Math.max(1, w - 2 * SX) / Math.max(1, h - EXT); camera.updateProjectionMatrix(); }
   var ro = new ResizeObserver(resize); ro.observe(wrap); resize();
   layout(); icons.concat(projDiscs).forEach(function (d) { d.position.copy(d.userData.home); d.userData.s = d.userData.homeS; });
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3924,7 +3927,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       // the model's own camera, re-expressed in this scene
       var camRel = new THREE.Vector3(5.9525 - sp0.x, 2.5681 - sp0.y, 5.9864 - sp0.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), phi).multiplyScalar(S);
       var fwd = new THREE.Vector3(-0.0065, -0.0024, -0.0072).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), phi);
-      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.0, y: 2.6, ly: 1.78, fov: 30, yaw: 0, ox: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.95)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } var sh = window.SIM_SHIFT != null ? window.SIM_SHIFT : (PH ? 0.3 : 0.63); SOFF.copy(new THREE.Vector3(-hz.z, 0, hz.x).normalize().multiplyScalar(-sh)); })(); FOVH = CC.fov;
+      var CC = window.CASCAM || (PH ? (window.CASCAM_PH || { d: 7.0, y: 2.52, ly: 1.76, fov: 33, yaw: 0 }) : { d: 8.0, y: 2.6, ly: 1.78, fov: 30, yaw: 0, ox: 0 }); (function () { var hz = new THREE.Vector3(camRel.x, 0, camRel.z).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), CC.yaw); CAMH.set(hz.x * CC.d, CC.y, hz.z * CC.d); LOOKH.set(0, CC.ly, 0); var ox = CC.ox != null ? CC.ox : (PH ? 0 : (window.__ox != null ? window.__ox : 0.95)); if (ox) { var rt = new THREE.Vector3(-hz.z, 0, hz.x).normalize(); CAMH.addScaledVector(rt, ox); LOOKH.addScaledVector(rt, ox); } var sh = window.SIM_SHIFT != null ? window.SIM_SHIFT : (PH ? 0.335 : 0.63); SOFF.copy(new THREE.Vector3(-hz.z, 0, hz.x).normalize().multiplyScalar(-sh)); })(); FOVH = CC.fov;
       camera.fov = FOVH; camera.position.copy(CAMH); look.copy(LOOKH); camera.lookAt(look); camera.updateProjectionMatrix();
       room.updateMatrixWorld(true); simGroup.updateMatrixWorld(true);
       if (DLIGHT) { room.updateMatrixWorld(true); var lp = new THREE.Vector3(), tp2 = new THREE.Vector3(); DLIGHT.getWorldPosition(lp); DLIGHT.target.getWorldPosition(tp2); var dirv = tp2.sub(lp).normalize(); var center = new THREE.Vector3(0, 1.2, -1.8); scene.attach(DLIGHT); DLIGHT.position.copy(center).addScaledVector(dirv, -22); scene.add(DLIGHT.target); DLIGHT.target.position.copy(center); DLIGHT.shadow.camera.near = 1; DLIGHT.shadow.camera.far = 50; DLIGHT.shadow.camera.left = -8; DLIGHT.shadow.camera.right = 8; DLIGHT.shadow.camera.top = 8; DLIGHT.shadow.camera.bottom = -8; DLIGHT.shadow.radius = 2; DLIGHT.shadow.camera.updateProjectionMatrix(); }
@@ -4247,7 +4250,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
 // ALT: phones keep the LinkedIn "in" and fold Home / About me / My gallery into a hamburger menu
 (function () {
   function init() {
-    var nav = document.querySelector('.sm-contact'); if (!nav || nav.querySelector('.sm-burger')) return;
+    var nav = document.querySelector('.sm-contact'); if (!nav || nav.__burger) return; nav.__burger = 1;
     var F = 'Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
     var st = document.createElement('style');
     st.textContent = '.sm-burger,.sm-menu{display:none}'
@@ -4260,9 +4263,9 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
       + '.sm-menu button:active{background:rgba(60,60,67,.08)}'
       + 'html.sm-dark .sm-burger,html.sm-dark .sm-menu button{color:#F2F2F5}html.sm-dark .sm-menu{background:#1F2026;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.45)}html.sm-dark .sm-menu button:active,html.sm-dark .sm-burger:active{background:rgba(255,255,255,.08)}}';
     document.head.appendChild(st);
-    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sm-burger'; bt.setAttribute('aria-label', 'Open menu'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-haspopup', 'true');
+    var bt = nav.querySelector('.sm-burger'), made = !bt; if (made) { bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sm-burger'; } bt.setAttribute('aria-label', 'Open menu'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-haspopup', 'true');
     bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
-    nav.appendChild(bt);
+    if (made) nav.appendChild(bt);
     var mn = document.createElement('div'); mn.className = 'sm-menu'; mn.setAttribute('role', 'menu');
     Array.prototype.forEach.call(nav.querySelectorAll('.sm-nav-t'), function (src) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = src.textContent; b.addEventListener('click', function () { close(); src.click(); }); mn.appendChild(b); });
     document.body.appendChild(mn);
