@@ -58,6 +58,8 @@ function fitPage() {
   var de = document.documentElement, w = de.clientWidth || innerWidth, h = innerHeight;
   // ALT: on phones the address bar slides in/out while scrolling and changes innerHeight; keep the room's size fixed unless the width changes (rotation)
   var touchy = (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) || w < 600; if (touchy && fitPage._w === w && fitPage._h) h = fitPage._h; fitPage._w = w; fitPage._h = h;
+  // ALT: phones always get the same 390x844 composition, scaled to the screen width, whatever the browser's visible height is
+  if (w < 600) { var zp = w / 390; if (!('zoom' in de.style)) zp = 1; PAGEZ = zp; de.style.zoom = zp === 1 ? '' : String(zp); o.style.setProperty('--vw', (w / zp) + 'px'); o.style.setProperty('--vh', '844px'); return; }
   var z = Math.max(1, Math.min(w / 1440, h / 900)); var sr = (screen && screen.width && screen.height) ? Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) : 0; if (w >= 900 && z <= 1 && Math.abs(sr - 1.6) < 0.02) z = Math.min(w / 1440, h / 900);
   if (!('zoom' in de.style)) z = 1;
   PAGEZ = z; de.style.zoom = z === 1 ? '' : String(z);
@@ -3411,7 +3413,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function bubInit() { if (BUB.el) return; var st = document.createElement('style');
     st.textContent = '.sm-bub{position:fixed;z-index:6;pointer-events:none;opacity:0;transform:scale(.6);transform-origin:0% 100%;transition:opacity .28s ease,transform .42s cubic-bezier(.34,1.56,.64,1)}'
       + '.sm-bub.on{opacity:1;transform:scale(1)}.sm-bub .b{position:relative;max-width:236px;padding:12px 16px 13px;border-radius:22px;background:#fff;color:#24324A;font:600 14px/1.32 Satoshi,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;letter-spacing:-.15px;box-shadow:0 8px 24px rgba(36,50,74,.14),0 0 0 1px rgba(36,50,74,.05)}'
-      + '.sm-bub .d{position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(36,50,74,.12),0 0 0 1px rgba(36,50,74,.05)}.sm-bub .d1{width:15px;height:15px;left:6px;bottom:-15px}.sm-bub .d2{width:9px;height:9px;left:-6px;bottom:-29px}.sm-bub.l{transform-origin:100% 100%}.sm-bub.l .b{max-width:128px;font-size:13px;padding:10px 13px 11px}@media (max-width:599px){.sm-bub .b{max-width:150px;font-size:13px;padding:10px 13px 11px}}.sm-bub.l .d1{left:auto;right:6px}.sm-bub.l .d2{left:auto;right:-6px}.sm-bub .tl{position:absolute;left:18px;bottom:-13px;width:26px;height:14px;background:inherit;clip-path:polygon(12% 0,100% 0,0 100%)}.sm-bub.l .tl{left:auto;right:18px;clip-path:polygon(0 0,88% 0,100% 100%)}'
+      + '.sm-bub .d{position:absolute;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(36,50,74,.12),0 0 0 1px rgba(36,50,74,.05)}.sm-bub .d1{width:15px;height:15px;left:6px;bottom:-15px}.sm-bub .d2{width:9px;height:9px;left:-6px;bottom:-29px}.sm-bub.l{transform-origin:100% 100%}.sm-bub.l .b{max-width:128px;font-size:13px;padding:10px 13px 11px}@media (max-width:599px){.sm-bub .b{max-width:150px;font-size:13px;padding:10px 13px 11px}}.sm-bub.pop{transform-origin:0% 50%}.sm-bub.pop .tl{display:none}.sm-bub.pop .b{max-width:124px;font-size:12.5px;line-height:1.3;padding:10px 12px 11px;border-radius:16px}.sm-bub.l .d1{left:auto;right:6px}.sm-bub.l .d2{left:auto;right:-6px}.sm-bub .tl{position:absolute;left:18px;bottom:-13px;width:26px;height:14px;background:inherit;clip-path:polygon(12% 0,100% 0,0 100%)}.sm-bub.l .tl{left:auto;right:18px;clip-path:polygon(0 0,88% 0,100% 100%)}'
       + 'html.sm-dark .sm-bub .b,html.sm-dark .sm-bub .d{background:#26262B;color:#F2F2F5;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.07)}'
       + '@media (max-width:600px){.sm-bub .b{max-width:178px;font-size:12.5px;padding:10px 13px 11px;border-radius:18px}}';
     document.head.appendChild(st); var el = BUB.el = document.createElement('div'); el.className = 'sm-bub'; el.setAttribute('aria-hidden', 'true');
@@ -3427,7 +3429,8 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     if (L) { var v = BUB.v.set(L.x, L.top, L.z); sim.g.localToWorld(v); v.project(camera); var rc = renderer.domElement.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1;
       var sx = rc.left + (v.x + 1) / 2 * rc.width, sy = rc.top + (1 - v.y) / 2 * rc.height, bw = BUB.el.offsetWidth * z, bh = BUB.el.offsetHeight * z;
       var x = PH ? sx + 26 * z : sx + 34 * z, y = sy - bh - 6 * z; x = Math.max(10 * z, Math.min(x, window.innerWidth - bw - 10 * z));
-      if (PH) { x = sx - 16 * z; y = sy - bh - 8 * z; var cl0 = document.querySelector('.st-cluster'), cb = cl0 && cl0.getBoundingClientRect(); if (cb && y < cb.bottom && x < cb.right + 6 * z) x = cb.right + 6 * z; x = Math.min(x, window.innerWidth - bw - 10 * z); y = Math.max(y, 70 * z); } else y = Math.max(y, 70 * z); 
+      if (PH) { var fw0 = sim.g.getWorldPosition(new THREE.Vector3()).project(camera), fy = rc.top + (1 - fw0.y) / 2 * rc.height, tall = Math.max(40, fy - sy), hy = sy + tall * (window.POP_HY || 0.47);
+        x = sx + tall * (window.POP_HX || 0.16); y = hy - bh / 2; x = Math.min(x, window.innerWidth - bw - 10 * z); if (!BUB.el.classList.contains('pop')) BUB.el.classList.add('pop'); } else y = Math.max(y, 70 * z); 
       BUB.el.style.left = (x / z) + 'px'; BUB.el.style.top = (y / z) + 'px'; } else want = false;
     if (want !== BUB.on) { BUB.on = want; BUB.el.classList.toggle('on', want); } }
   // ALT: interactive props — the controller and camera lift on hover, the camera takes a photo of the Sim,
