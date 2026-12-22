@@ -3329,7 +3329,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     var pb = new THREE.Box3().setFromObject(plant), db = new THREE.Box3().setFromObject(desk), sb = pb.clone(); if (pb.isEmpty() || db.isEmpty() || sb.isEmpty()) { FLAMP = null; return; }
     var cr = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); cr.y = 0; cr.normalize(); var fw = new THREE.Vector3(); camera.getWorldDirection(fw); fw.y = 0; fw.normalize();
     function ext(b, ax, mx) { var v = mx ? -1e9 : 1e9; for (var i = 0; i < 8; i++) { var c = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, b.min.y, i & 2 ? b.max.z : b.min.z), d = c.dot(ax); v = mx ? Math.max(v, d) : Math.min(v, d); } return v; }
-    var LP = window.FLAMP_POS || {}, Lb = (pb.max.y - pb.min.y) * 1.38 * (LP.h || 1), L = Lb * (PH ? (window.LAMP_PH || 0.72) : 1), floorY = Math.min(pb.min.y, db.min.y);
+    var LP = window.FLAMP_POS || {}, Lb = (pb.max.y - pb.min.y) * 1.38 * (LP.h || 1), L = Lb * (PH ? (window.LAMP_PH || 0.72) : (window.LAMP_DESK || 0.9)), floorY = Math.min(pb.min.y, db.min.y);
     var pc = pb.getCenter(new THREE.Vector3()), sx = (ext(pb, cr, true) * 0.5 + ext(db, cr, false) * 0.5) + (LP.dx != null ? LP.dx : 0.14) * Lb, sz = pc.dot(fw) + (LP.back != null ? LP.back : 0.35) * Lb + (LP.dz || 0) * Lb;
     var pos = cr.clone().multiplyScalar(sx).add(fw.clone().multiplyScalar(sz)); pos.y = floorY;
     var dome = gb('Lamp Dome'), stem = gb('Lamp Stem'), dm = dome && dome.isMesh ? dome.material : null, stm = stem && stem.isMesh ? stem.material : null;
@@ -3526,7 +3526,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
   function winBuild() { if (WIN || PH || PRESET !== 'model' || !FLAMP || FLAMP === 1 || !room) return; var scr = room.getObjectByName('Monitor Screen') || room.getObjectByName('Monitor_Screen'); room.updateMatrixWorld(true);
     var n = new THREE.Vector3(0, 0, 1); if (scr && scr.geometry) { scr.geometry.computeBoundingBox(); var sz = scr.geometry.boundingBox.getSize(new THREE.Vector3()), ax = (sz.x <= sz.y && sz.x <= sz.z) ? 0 : (sz.y <= sz.z ? 1 : 2), loc = new THREE.Vector3(); loc.setComponent(ax, 1); n = loc.transformDirection(scr.matrixWorld); }
     if (!(window.WIN_POS && window.WIN_POS.mon)) { n = camera.position.clone().sub(FLAMP.g.position); } n.y = 0; n.normalize(); var sp = scr ? scr.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(); if (n.dot(camera.position.clone().sub(sp)) < 0) n.negate();
-    var P = window.WIN_POS || {}, L = FLAMP.L, W = L * (P.w || 0.44), H = L * (P.h || 0.52), up = new THREE.Vector3(0, 1, 0), rt = new THREE.Vector3().crossVectors(up, n).normalize();
+    var P = window.WIN_POS || {}, L = FLAMP.Lb || FLAMP.L, W = L * (P.w || 0.44), H = L * (P.h || 0.52), up = new THREE.Vector3(0, 1, 0), rt = new THREE.Vector3().crossVectors(up, n).normalize();
     var c = FLAMP.g.position.clone().addScaledVector(n, -L * (P.back != null ? P.back : 0.5)).addScaledVector(rt, L * (P.dx != null ? P.dx : -0.04)); c.y += L * (P.y != null ? P.y : 0.8);
     var g = new THREE.Group(); g.name = 'Window'; g.position.copy(c); g.lookAt(c.clone().add(n)); scene.add(g);
     var frameM = new THREE.MeshPhysicalMaterial({ color: 0xF4F3F1, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 }), t = L * 0.034, d = L * 0.05;
