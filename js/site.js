@@ -3427,7 +3427,7 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     if (L) { var v = BUB.v.set(L.x, L.top, L.z); sim.g.localToWorld(v); v.project(camera); var rc = renderer.domElement.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1;
       var sx = rc.left + (v.x + 1) / 2 * rc.width, sy = rc.top + (1 - v.y) / 2 * rc.height, bw = BUB.el.offsetWidth * z, bh = BUB.el.offsetHeight * z;
       var x = PH ? sx + 26 * z : sx + 34 * z, y = sy - bh - 6 * z; x = Math.max(10 * z, Math.min(x, window.innerWidth - bw - 10 * z));
-      if (PH) { var shb = BSLOT && BSLOT['Shelf Bottom'], sbY = null; if (!BUB.shelfY && shb) { var sw = shb.getWorldPosition(new THREE.Vector3()); sw.y += (window.SHELF_BUB_Y || 0.0); var pv = sw.project(camera); BUB.shelfY = rc.top + (1 - pv.y) / 2 * rc.height; } if (BUB.shelfY) y = BUB.shelfY - bh - 10 * z; var cl0 = document.querySelector('.st-cluster'); if (cl0) y = Math.max(y, cl0.getBoundingClientRect().bottom + 6 * z); } else y = Math.max(y, 70 * z); 
+      if (PH) { x = sx - 16 * z; y = sy - bh - 8 * z; var cl0 = document.querySelector('.st-cluster'), cb = cl0 && cl0.getBoundingClientRect(); if (cb && y < cb.bottom && x < cb.right + 6 * z) x = cb.right + 6 * z; x = Math.min(x, window.innerWidth - bw - 10 * z); y = Math.max(y, 70 * z); } else y = Math.max(y, 70 * z); 
       BUB.el.style.left = (x / z) + 'px'; BUB.el.style.top = (y / z) + 'px'; } else want = false;
     if (want !== BUB.on) { BUB.on = want; BUB.el.classList.toggle('on', want); } }
   // ALT: interactive props — the controller and camera lift on hover, the camera takes a photo of the Sim,
