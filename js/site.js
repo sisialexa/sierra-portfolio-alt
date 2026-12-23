@@ -3426,16 +3426,19 @@ function bootCAS(root, PRESET, MODEL_URL, onStatus) {
     el.innerHTML = '<div class="b">Explore my world: where aesthetics meet functionality.<span class="tl" aria-hidden="true"></span></div>'; document.body.appendChild(el);
     var cv = renderer.domElement; cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var r = cv.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera);
       var h = DARK.ray.intersectObject(sim.g, true).some(function (x) { for (var q = x.object; q; q = q.parent) if (!q.visible) return false; return true; }); if (h) { BUB.hov = true; } else if (BUB.hov) { BUB.hov = false; BUB.leaveT = performance.now() + 1200; } });
+    // ALT: on phones, tapping the Sim shows or hides the tagline popup
+    cv.addEventListener('click', function (e) { if (!PH && !(window.matchMedia && window.matchMedia('(hover: none)').matches)) return; var r = cv.getBoundingClientRect(); DARK.v2.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); DARK.ray.setFromCamera(DARK.v2, camera);
+      var h = DARK.ray.intersectObject(sim.g, true).some(function (x) { for (var q = x.object; q; q = q.parent) if (!q.visible) return false; return true; }); if (h) { BUB.pin = !BUB.on; BUB.until = 0; BUB.leaveT = 0; } });
     cv.addEventListener('pointerleave', function () { if (BUB.hov) { BUB.hov = false; BUB.leaveT = performance.now() + 1200; } }); }
   function bubTick() { if (PRESET !== 'model' || !sim || !sim.g || !poseObj[0]) return; bubInit(); var now = performance.now();
     if (!BUB.intro && !BUILD) BUB.intro = now + 900; if (BUB.intro && now > BUB.intro && !BUB.introDone) { BUB.introDone = true; BUB.until = now + 5500; }
     var ok = state === 'home' && !window.__arcBusy && window.scrollY < window.innerHeight * 0.35 && !document.hidden && !twirl;
-    var want = ok && (now < BUB.until || BUB.hov || now < BUB.leaveT);
+    var want = ok && (BUB.pin != null ? BUB.pin : (now < BUB.until || BUB.hov || now < BUB.leaveT));
     var U = lookPrep(poseShown), L = U && poseObj[poseShown].userData.lookL;
     if (L) { var v = BUB.v.set(L.x, L.top, L.z); sim.g.localToWorld(v); v.project(camera); var rc = renderer.domElement.getBoundingClientRect(), z = (typeof PAGEZ === 'number' && PAGEZ > 0) ? PAGEZ : 1;
       var sx = rc.left + (v.x + 1) / 2 * rc.width, sy = rc.top + (1 - v.y) / 2 * rc.height, bw = BUB.el.offsetWidth * z, bh = BUB.el.offsetHeight * z;
       var x = PH ? sx + 26 * z : sx + 34 * z, y = sy - bh - 6 * z; x = Math.max(10 * z, Math.min(x, window.innerWidth - bw - 10 * z));
-      if (PH) { var fw0 = sim.g.getWorldPosition(new THREE.Vector3()).project(camera), fy = rc.top + (1 - fw0.y) / 2 * rc.height, tall = Math.max(40, fy - sy), hy = sy + tall * (window.POP_HY || 0.47);
+      if (PH) { var fw0 = sim.g.getWorldPosition(new THREE.Vector3()).project(camera), fy = rc.top + (1 - fw0.y) / 2 * rc.height, tall = Math.max(40, fy - sy), hy = sy + tall * (window.POP_HY || 0.25);
         x = sx + tall * (window.POP_HX || 0.16); y = hy - bh / 2; x = Math.min(x, window.innerWidth - bw - 10 * z); if (!BUB.el.classList.contains('pop')) BUB.el.classList.add('pop'); } else y = Math.max(y, 70 * z); 
       BUB.el.style.left = (x / z) + 'px'; BUB.el.style.top = (y / z) + 'px'; } else want = false;
     if (want !== BUB.on) { BUB.on = want; BUB.el.classList.toggle('on', want); } }
