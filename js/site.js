@@ -59,7 +59,13 @@ function fitPage() {
   // ALT: on phones the address bar slides in/out while scrolling and changes innerHeight; keep the room's size fixed unless the width changes (rotation)
   var touchy = (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) || w < 600; if (touchy && fitPage._w === w && fitPage._h) h = fitPage._h; fitPage._w = w; fitPage._h = h;
   // ALT: phones always get the same 390x844 composition, scaled to the screen width, whatever the browser's visible height is
-  if (w < 600) { var zp = w / 390; if (!('zoom' in de.style)) zp = 1; PAGEZ = zp; de.style.zoom = zp === 1 ? '' : String(zp); o.style.setProperty('--vw', (w / zp) + 'px'); o.style.setProperty('--vh', '844px'); return; }
+  if (w < 600) {
+    // stable visible height (Safari/Chrome bars shown), measured unzoomed and kept per width so refreshes and bar collapse never change it
+    var pr = fitPage._pr; if (!pr) { pr = fitPage._pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(pr); }
+    var oz = de.style.zoom; de.style.zoom = ''; var sv = pr.getBoundingClientRect().height || window.innerHeight; de.style.zoom = oz;
+    if (fitPage._sw === w && fitPage._sv) sv = Math.min(sv, fitPage._sv); fitPage._sw = w; fitPage._sv = sv;
+    var zw = w / 390, zp = Math.max(Math.min(zw, sv / 844), zw * (window.PH_ZMIN || 0.85)); if (!('zoom' in de.style)) zp = 1; PAGEZ = zp; de.style.zoom = zp === 1 ? '' : String(zp);
+    o.style.setProperty('--vw', (w / zp) + 'px'); o.style.setProperty('--vh', Math.min(844, Math.floor(sv / zp)) + 'px'); return; }
   var z = Math.max(1, Math.min(w / 1440, h / 900)); var sr = (screen && screen.width && screen.height) ? Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) : 0; if (w >= 900 && z <= 1 && Math.abs(sr - 1.6) < 0.02) z = Math.min(w / 1440, h / 900);
   if (!('zoom' in de.style)) z = 1;
   PAGEZ = z; de.style.zoom = z === 1 ? '' : String(z);
